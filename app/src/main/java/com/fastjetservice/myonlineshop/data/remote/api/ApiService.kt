@@ -1,0 +1,40 @@
+package com.fastjetservice.myonlineshop.data.remote.api
+
+import com.fastjetservice.myonlineshop.data.remote.dto.model.GeneralResponse
+import com.fastjetservice.myonlineshop.data.remote.dto.model.SingleProductDto
+import com.fastjetservice.myonlineshop.data.remote.dto.request.OtpRequest
+import com.fastjetservice.myonlineshop.data.remote.dto.request.OtpVerifyRequest
+import com.fastjetservice.myonlineshop.data.remote.dto.response.VerifyOtpResponse
+import retrofit2.http.Body
+import retrofit2.http.GET
+import retrofit2.http.POST
+import retrofit2.http.Path
+
+/**
+ * این اینترفیس برای تعریف نقاط پایانی (endpoints) مربوط به API فروشگاه استفاده می‌شود.
+ * هر متد در این اینترفیس یک درخواست HTTP به سرور را نشان می‌دهد.
+ * کتابخانه Retrofit از این اینترفیس برای تولید کدهای مربوط به شبکه استفاده می‌کند.
+ */
+
+interface ApiService {
+    @POST("api/req-otp")
+    suspend fun requestOtpApi(
+        @Body request: OtpRequest
+    ): GeneralResponse
+
+    @POST("api/login")
+    suspend fun verifyOtpApi(
+        @Body request: OtpVerifyRequest
+    ): VerifyOtpResponse
+
+    @GET("home")
+    suspend fun getHomeApi(): List<SingleProductDto>
+
+    @GET("products")
+    suspend fun getProductsApi(): List<SingleProductDto>
+
+    @GET("product/{id}")
+    suspend fun getProductByIdApi(
+        @Path("id") id: Long
+    ): SingleProductDto
+}
