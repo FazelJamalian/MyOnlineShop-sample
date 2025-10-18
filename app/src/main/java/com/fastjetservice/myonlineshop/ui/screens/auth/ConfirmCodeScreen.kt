@@ -1,7 +1,5 @@
 package com.fastjetservice.myonlineshop.ui.screens.auth
 
-import android.os.Handler
-import android.os.Looper
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -27,10 +25,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,57 +44,41 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.fastjetservice.myonlineshop.R
 import com.fastjetservice.myonlineshop.ui.navigation.Screens
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-/**
- * یک تابع پیش‌نمایش برای نمایش صفحه `ConfirmCodeScreen` در محیط توسعه.
- */
-@Preview(showBackground = true)
-@Composable
-fun ConfirmCodeScreenPreview() {
-    val previewNavController = rememberNavController()
-    ConfirmCodeScreen(navController = previewNavController, identifier = "preview@example.com")
-}
-
-/**
- * این کامپوزبل، صفحه‌ای برای تایید کد ارسال شده (OTP) به ایمیل کاربر را پیاده‌سازی می‌کند.
- *
- * این صفحه شامل موارد زیر است:
- * - فیلد ورود کد تایید.
- * - یک تایمر معکوس که زمان باقی‌مانده برای ورود کد را نشان می‌دهد.
- * - دکمه "تایید و ادامه" برای اعتبارسنجی کد.
- * - گزینه‌هایی برای ارسال مجدد کد و ویرایش ایمیل.
- * - یک دیالوگ لودینگ که هنگام اعتبارسنجی کد نمایش داده می‌شود.
- *
- * @param navController کنترل‌کننده ناوبری برای مدیریت جابجایی بین صفحات.
- * @param identifier ایمیل/شماره ای که کد به آن ارسال شده است (برای نمایش به کاربر).
- */
 @Composable
 fun ConfirmCodeScreen(
     navController: NavController,
-    viewModel: AuthViewModel = viewModel(),
-    identifier: String,
+    viewModel: AuthViewModel = hiltViewModel(),
+    email: String,
 ) {
     val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    var countDownState by remember { mutableStateOf(true) }
 
     var confirmCodeValue by remember {
         mutableStateOf("")
     }
     var isErrorConfirmCode by remember {
         mutableStateOf(false)
+    }
+    var sZero by remember {
+        mutableStateOf("")
     }
     var second by remember {
         mutableIntStateOf(59)
@@ -114,28 +98,46 @@ fun ConfirmCodeScreen(
         mutableStateOf(false)
     }
 
-    var otp = viewModel.requestOtp(identifier)
-    Toast.makeText(ctx, "کد OTP: $otp", Toast.LENGTH_LONG).show()
+
+    val serverOtp by viewModel.otpCode.collectAsState()
+
+// And use it in your toast message for debugging
+    LaunchedEffect(serverOtp) {
+        if (serverOtp.isNotEmpty()) {
+            Toast.makeText(ctx, "ServerOTP: $serverOtp", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.requestOtp(email)
+    }
 
 
     // تایمر معکوس برای ارسال مجدد کد
-    LaunchedEffect(Unit) {
-        do {
-            delay(1000)
-            second--
-            if (second == 0) {
-                if (minute == 0) {
-                    second = 0
-                    minute = 0
-                    break
-                } else {
-                    delay(1000)
+    LaunchedEffect(countDownState) {
+        // Only run the timer if countDownState is true
+        if (countDownState) {
+            // The loop should depend on countDownState, not just the seconds
+            while (countDownState && (minute > 0 || second > 0)) {
+                delay(1000)
+
+                if (second > 0) {
+                    second--
+                } else if (minute > 0) {
+                    minute--
                     second = 59
-                    minute = 0
+                }
+
+                // Check if the timer should stop
+                if (minute == 0 && second == 0) {
+                    countDownState = false
                 }
             }
-        } while (second > 0)
+        }
     }
+
+    sZero = if (second < 10) "0" else ""
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -184,7 +186,7 @@ fun ConfirmCodeScreen(
             fontWeight = FontWeight(700)
         )
         Text(
-            text = " کد 4 رقمی ارسال شده به ایمیل $identifier را وارد کنید.",
+            text = " کد 4 رقمی ارسال شده به ایمیل $email را وارد کنید.",
             fontSize = 16.sp,
             textAlign = TextAlign.Right,
             modifier = Modifier.padding(end = 26.dp, start = 16.dp, bottom = 16.dp),
@@ -197,7 +199,7 @@ fun ConfirmCodeScreen(
             onValueChange = { confirmCodeValue = it },
             placeholder = {
                 Text(
-                    "کد تایید خود را وارد کنید :",
+                    "کد تایید خود را وارد کنید ",
                     textAlign = TextAlign.Right,
                     style = TextStyle(textDirection = TextDirection.Rtl),
                     modifier = Modifier.fillMaxWidth(),
@@ -234,7 +236,7 @@ fun ConfirmCodeScreen(
                         .clip(RoundedCornerShape(10.dp))
                         .background(color = Color(0xffFCF3EC))
                         .padding(10.dp),
-                    text = "$minute : $second",
+                    text = "$minute : $sZero$second",
                     textAlign = TextAlign.Center,
                 )
             },
@@ -267,16 +269,44 @@ fun ConfirmCodeScreen(
                     isErrorConfirmCode = true
                     supportingText = "کد تایید را وارد کنید ."
                 } else {
-                    viewModel.verifyOtp(identifier = identifier, code = confirmCodeValue)
-                    showDialog = true
-                    // شبیه‌سازی تاخیر شبکه
-                    Handler(Looper.getMainLooper()).postDelayed(
-                        {
-                            navController.navigate(Screens.UserInfo.route)
-                            showDialog = false
-                        },
-                        2000
-                    )
+//                    countDownState = false // Stop the timer
+//                    minute = 0
+//                    second = 0
+                    showDialog = true // 1. Show the dialog immediately
+                    scope.launch { // Launches on a background thread by default
+                        delay(1000) // 2. Wait for the delay on the background thread
+
+                        // 3. Perform the API call on the background thread
+                        val verifyResult =
+                            viewModel.verifyOtp(
+                                email = email,
+                                code = confirmCodeValue
+                            )
+
+                        // 4. Switch context back to the Main thread to update the UI
+                        withContext(Dispatchers.Main) {
+                            println("verifyResult: ${verifyResult.success}")
+                            println("verifyResult: ${verifyResult.message}")
+                            // 5. Now, handle the result on the Main thread
+                            if (verifyResult.success) {
+
+
+                                // On success, navigate. This is now safe.
+                                navController.navigate(Screens.UserInfo.route) {
+                                    // Clear the back stack up to the Login screen
+                                    popUpTo(Screens.Login.route) {
+                                        inclusive = true
+                                    }
+                                }
+
+                            } else {
+                                showDialog = false // Hide the dialog
+                                // On failure, show the toast. This is also safe.
+                                Toast.makeText(ctx, verifyResult.message, Toast.LENGTH_LONG).show()
+                            }
+//                            showDialog = false // Hide the dialog
+                        }
+                    }
                 }
             },
             colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)
@@ -322,9 +352,12 @@ fun ConfirmCodeScreen(
                 modifier = Modifier
                     .weight(0.4f)
                     .clickable {
-                        minute = 1
-                        second = 59
-                       otp = viewModel.requestOtp(identifier)
+                        if (second == 0 && minute == 0) {
+                            minute = 1
+                            second = 59
+                            countDownState = true
+                            viewModel.requestOtp(email)
+                        }
                     },
 
                 textAlign = TextAlign.Right

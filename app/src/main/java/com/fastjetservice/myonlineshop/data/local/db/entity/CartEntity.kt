@@ -8,7 +8,7 @@ import com.fastjetservice.myonlineshop.domain.model.CartItem
 data class CartEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Int? ,
-    val productId: Long,
+    val productId: Int,
     val quantity: Int?
 ) {
     fun CartEntity.toCartItem(): CartItem {

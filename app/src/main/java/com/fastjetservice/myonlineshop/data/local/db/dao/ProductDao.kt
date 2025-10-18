@@ -18,7 +18,7 @@ interface ProductDao {
     fun getProducts(): Flow<List<ProductEntity>>
     // Get product by id
     @Query("SELECT * FROM products WHERE id = :id")
-    fun getProductById(id: Long): ProductEntity?
+    fun getProductById(id: Int): ProductEntity?
 
     // Delete all products
     @Query("DELETE FROM products")

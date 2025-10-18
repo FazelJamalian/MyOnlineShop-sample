@@ -47,9 +47,11 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.fastjetservice.myonlineshop.R
+import com.fastjetservice.myonlineshop.domain.model.FakeData
 import com.fastjetservice.myonlineshop.ui.screens.common.AnimatedNavDrawer
 import com.fastjetservice.myonlineshop.ui.screens.common.AppBottomBar
 import com.fastjetservice.myonlineshop.ui.screens.common.AppTopBar
+import com.fastjetservice.myonlineshop.ui.screens.common.MostPopular
 
 /**
  * یک تابع پیش‌نمایش برای نمایش صفحه `MensShirtScreen` در محیط توسعه.
@@ -85,118 +87,25 @@ fun MensShirtScreen(imgId: Int?, navController: NavController) {
     // TODO: داده‌های زیر باید از ViewModel یا Repository دریافت شوند.
     val categoriesItems = listOf(
         Categories(
-            title = "بلوز و پیراهن",
-            icon = R.drawable.rectangle1
-        ),
-        Categories(
-            title = "تیشرت و پولیور",
-            icon = R.drawable.rectangle2
-        ),
-        Categories(
-            title = "راحتی",
-            icon = R.drawable.rectangle3
-        ),
-        Categories(
-            title = "شلوار و شلوارک",
-            icon = R.drawable.rectangle4
-        ),
-        Categories(
-            title = "جوراب",
-            icon = R.drawable.rectangle6
-        ),
-        Categories(
-            title = "کیف",
-            icon = R.drawable.rectangle5
+            title = "بلوز و پیراهن", icon = R.drawable.rectangle1
+        ), Categories(
+            title = "تیشرت و پولیور", icon = R.drawable.rectangle2
+        ), Categories(
+            title = "راحتی", icon = R.drawable.rectangle3
+        ), Categories(
+            title = "شلوار و شلوارک", icon = R.drawable.rectangle4
+        ), Categories(
+            title = "جوراب", icon = R.drawable.rectangle6
+        ), Categories(
+            title = "کیف", icon = R.drawable.rectangle5
         )
     )
 
-    val productsPopular = listOf(
-        ProductPopular(
-            imgId = R.drawable.setswishirtshalvar,
-            title = "ست سویشرت شلوار مردانه",
-            discount = "",
-            oldPrice = "2,000,000",
-            newPrice = "1,550,000"
-        ),
-        ProductPopular(
-            imgId = R.drawable.manshirt,
-            title = "مانتو بافت زنانه اچ اند ام",
-            discount = "10%",
-            oldPrice = "2،000،000 ",
-            newPrice = "1،550،000",
-            hasDiscount = true
-        ),
-        ProductPopular(
-            imgId = R.drawable.four,
-            title = "ست سویشرت شلوار مردانه",
-            discount = "",
-            oldPrice = "2,000,000",
-            newPrice = "1,550,000"
-        ),
-        ProductPopular(
-            imgId = R.drawable.women,
-            title = "مانتو زنانه پروت",
-            discount = "",
-            oldPrice = "6,300,000",
-            newPrice = "5,760,000",
-            hasDiscount = false
-        ),
-        ProductPopular(
-            imgId = R.drawable.setswishirtshalvar,
-            title = "ست سویشرت شلوار مردانه",
-            discount = "10$",
-            oldPrice = "2,000,000",
-            newPrice = "1,550,000",
-            hasDiscount = true
-        ),
-        ProductPopular(
-            imgId = R.drawable.one,
-            title = "ست سویشرت شلوار مردانه",
-            discount = "",
-            oldPrice = "2,000,000",
-            newPrice = "1,550,000"
-        ),
-        ProductPopular(
-            imgId = R.drawable.four,
-            title = "ست سویشرت شلوار مردانه",
-            discount = "",
-            oldPrice = "2,000,000",
-            newPrice = "1,550,000"
-        ),
-        ProductPopular(
-            imgId = R.drawable.three,
-            title = "ست سویشرت شلوار مردانه",
-            discount = "",
-            oldPrice = "2,000,000",
-            newPrice = "1,550,000"
-        ),
-        ProductPopular(
-            imgId = R.drawable.four,
-            title = "ست سویشرت شلوار مردانه",
-            discount = "",
-            oldPrice = "2,000,000",
-            newPrice = "1,550,000"
-        ),
-        ProductPopular(
-            imgId = R.drawable.two,
-            title = "ست سویشرت شلوار مردانه",
-            discount = "",
-            oldPrice = "2,000,000",
-            newPrice = "1,550,000"
-        ),
-        ProductPopular(
-            imgId = R.drawable.manshirt,
-            title = "ست سویشرت شلوار مردانه",
-            discount = "",
-            oldPrice = "2,000,000",
-            newPrice = "1,550,000"
-        )
-    )
+    val productsPopular = FakeData.mansPopularProduct
 
     Scaffold(
         topBar = { AppTopBar(scope, drawerState) },
-        bottomBar = { AppBottomBar(navController) }
-    ) { innerPadding ->
+        bottomBar = { AppBottomBar(navController) }) { innerPadding ->
         Box {
             Column(
                 modifier = Modifier
@@ -227,11 +136,9 @@ fun MensShirtScreen(imgId: Int?, navController: NavController) {
                                     shape = RoundedCornerShape(14.dp)
                                 )
                                 .background(color = Color.White, shape = RoundedCornerShape(14.dp))
-                                .padding(8.dp),
-                            colors = CardDefaults.cardColors(
+                                .padding(8.dp), colors = CardDefaults.cardColors(
                                 containerColor = Color.White
-                            ),
-                            shape = RoundedCornerShape(14.dp)
+                            ), shape = RoundedCornerShape(14.dp)
                         ) {
                             Box(
                                 modifier = Modifier.fillMaxSize(),
@@ -244,8 +151,7 @@ fun MensShirtScreen(imgId: Int?, navController: NavController) {
                                         .size(imgSize.dp)
                                         .padding(3.dp),
                                     colorFilter = ColorFilter.lighting(
-                                        multiply = imgColor1,
-                                        add = imgColor2
+                                        multiply = imgColor1, add = imgColor2
                                     )
                                 )
                             }
@@ -278,8 +184,7 @@ fun MensShirtScreen(imgId: Int?, navController: NavController) {
                     placeholder = {
                         Text(
                             text = "هرچی میخوای جستوجو کن...",
-                            modifier = Modifier
-                                .fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth(),
                             textAlign = TextAlign.Right,
                             style = TextStyle(textDirection = TextDirection.Rtl),
                             color = Color(0xffA1A0A0),
@@ -297,8 +202,7 @@ fun MensShirtScreen(imgId: Int?, navController: NavController) {
                         .height(60.dp)
                         .padding(start = 25.dp, end = 20.dp, top = 8.dp),
                     textStyle = TextStyle(
-                        textAlign = TextAlign.Right,
-                        textDirection = TextDirection.Rtl
+                        textAlign = TextAlign.Right, textDirection = TextDirection.Rtl
                     ),
                     shape = RoundedCornerShape(18.dp)
                 )

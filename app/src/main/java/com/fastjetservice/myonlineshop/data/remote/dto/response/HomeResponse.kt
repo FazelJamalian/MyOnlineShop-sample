@@ -1,8 +1,8 @@
-package com.fastjetservice.myonlineshop.data.remote.dto.model
+package com.fastjetservice.myonlineshop.data.remote.dto.response
 
 import com.google.gson.annotations.SerializedName
 
-data class HomeDto(
+data class HomeResponse(
     @SerializedName("banners")
     val banners: ArrayList<HomeBannersResponse>,
     @SerializedName("orders")
@@ -25,7 +25,7 @@ data class HomeCategoryResponse(
 
 data class HomeProductResponse(
     val id: Int,
-    val image: String? = " ",
+    val image: String?,
     val name: String,
     val price: String,
     val discount: String?,

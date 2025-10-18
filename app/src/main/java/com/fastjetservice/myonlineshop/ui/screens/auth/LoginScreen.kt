@@ -47,7 +47,7 @@ fun LoginScreenPreview() { // Create a new Preview function
 }
 
 @Composable
-fun LoginScreen(navController: NavController, viewModel: AuthViewModel = hiltViewModel()) {
+fun LoginScreen(navController: NavController) {
     var emailValue by remember {
         mutableStateOf("")
     }

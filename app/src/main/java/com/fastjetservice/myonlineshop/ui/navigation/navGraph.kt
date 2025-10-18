@@ -17,7 +17,7 @@ import com.fastjetservice.myonlineshop.ui.screens.profile.ProfileScreen
 import com.fastjetservice.myonlineshop.ui.screens.products.CategoriesScreen
 import com.fastjetservice.myonlineshop.ui.screens.products.ChosenClothes
 import com.fastjetservice.myonlineshop.ui.screens.cart.FinalPaymentScreen
-import com.fastjetservice.myonlineshop.ui.screens.products.HomeScreen
+import com.fastjetservice.myonlineshop.ui.screens.home.HomeScreen
 import com.fastjetservice.myonlineshop.ui.screens.products.MensShirtScreen
 import com.fastjetservice.myonlineshop.ui.screens.products.ProductScreen
 import com.fastjetservice.myonlineshop.ui.screens.cart.ShoppingCartScreen
@@ -82,8 +82,8 @@ fun MyNavGraph() {
                 }
             )
         ) {
-            val identifier = it.arguments?.getString("0")
-            ConfirmCodeScreen(navController, identifier = identifier.toString())
+            val email = it.arguments?.getString("0")
+            ConfirmCodeScreen(navController, email = email.toString())
         }
 
         composable(route = Screens.Profile.route) {

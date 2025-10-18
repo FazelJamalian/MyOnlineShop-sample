@@ -37,11 +37,11 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.fastjetservice.myonlineshop.R
-import com.fastjetservice.myonlineshop.ui.screens.products.MostPopular
-import com.fastjetservice.myonlineshop.ui.screens.products.ProductPopular
+import com.fastjetservice.myonlineshop.domain.model.FakeData
 import com.fastjetservice.myonlineshop.ui.screens.common.AnimatedNavDrawer
 import com.fastjetservice.myonlineshop.ui.screens.common.AppBottomBar
 import com.fastjetservice.myonlineshop.ui.screens.common.AppTopBar
+import com.fastjetservice.myonlineshop.ui.screens.common.MostPopular
 
 @Preview(showBackground = true)
 @Composable
@@ -55,66 +55,17 @@ fun MyBookMarksScreen(navController: NavController) {
 
     val scope = rememberCoroutineScope()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
-    val productsPopular = listOf(
-        ProductPopular(
-            imgId = R.drawable.setswishirtshalvar,
-            title = "ست سویشرت شلوار مردانه",
-            discount = "",
-            oldPrice = "2,000,000",
-            newPrice = "1,550,000",
-            isBookMarked = true
-        ),
-        ProductPopular(
-            imgId = R.drawable.manshirt,
-            title = "مانتو بافت زنانه اچ اند ام",
-            discount = "10%",
-            oldPrice = "2،000،000 ",
-            newPrice = "1،550،000",
-            hasDiscount = true,
-            isBookMarked = true
-        ),
-        ProductPopular(
-            imgId = R.drawable.women,
-            title = "مانتو زنانه پروت",
-            discount = "",
-            oldPrice = "6,300,000",
-            newPrice = "5,760,000",
-            isBookMarked = true
-        ),
-        ProductPopular(
-            imgId = R.drawable.setswishirtshalvar,
-            title = "ست سویشرت شلوار مردانه",
-            discount = "10$",
-            oldPrice = "2,000,000",
-            newPrice = "1,550,000",
-            hasDiscount = true,
-            isBookMarked = true
-        ),
-        ProductPopular(
-            imgId = R.drawable.four,
-            title = "ست سویشرت شلوار مردانه",
-            discount = "",
-            oldPrice = "2,000,000",
-            newPrice = "1,550,000",
-            isBookMarked = true
-        ),
-        ProductPopular(
-            imgId = R.drawable.three,
-            title = "ست سویشرت شلوار مردانه",
-            discount = "",
-            oldPrice = "2,000,000",
-            newPrice = "1,550,000",
-            isBookMarked = true
-        )
-    )
+    val productsPopular = FakeData.productsPopular
 
     Scaffold(
         topBar = { AppTopBar(scope, drawerState) },
         bottomBar = { AppBottomBar(navController) }
     ) { innerPadding ->
-        Box(Modifier
-            .fillMaxSize()
-            .padding(innerPadding)) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
             Column(
                 Modifier
                     .fillMaxSize()

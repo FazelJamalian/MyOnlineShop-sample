@@ -15,8 +15,9 @@ class ProductViewModel @Inject constructor(
     private val productRepository: ProductRepository
 ) : ViewModel() {
 
-    private val _uiState = mutableStateOf(HomeUiState())
-    val uiState: State<HomeUiState> = _uiState
+    private val _products = mutableStateOf<List<Product>>(emptyList())
+    val products: State<List<Product>> = _products
+
 
     init {
         loadProducts()
@@ -24,27 +25,17 @@ class ProductViewModel @Inject constructor(
 
     fun loadProducts() {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true)
+
             try {
                 productRepository.refreshProducts()
                 productRepository.getProducts().collect { products ->
-                    _uiState.value = _uiState.value.copy(
-                        products = products,
-                        isLoading = false
-                    )
+                    _products.value = products
                 }
-            } catch (e: Exception) {
-                _uiState.value = _uiState.value.copy(
-                    error = e.message,
-                    isLoading = false
-                )
+
+            } catch (_: Exception) {
+
+
             }
         }
     }
 }
-
-data class HomeUiState(
-    val products: List<Product> = emptyList(),
-    val isLoading: Boolean = false,
-    val error: String? = null
-)

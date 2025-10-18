@@ -3,8 +3,8 @@ package com.fastjetservice.myonlineshop.data.remote.dto.request
 import com.google.gson.annotations.SerializedName
 
 data class OtpVerifyRequest(
-    @SerializedName("identifier")
+    @SerializedName("email")
     val identifier: String,
-    @SerializedName("otp")
+    @SerializedName("code")
     val otp: String
 )

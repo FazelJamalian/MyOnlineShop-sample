@@ -20,7 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.fastjetservice.myonlineshop.R
@@ -36,12 +36,16 @@ fun SplashScreenPreview() { // Create a new Preview function
     // Consider creating a version of SplashScreen that accepts a loggedIn status directly
     // or use a fake ViewModel if complex logic needs to be previewed.
     // For now, this preview might not reflect the dynamic navigation logic.
-    SplashScreen(navController = previewNavController, authViewModel = hiltViewModel()) // This will likely fail in preview if AuthViewModel has non-previewable dependencies
+    SplashScreen(
+        navController = previewNavController,
+        authViewModel = hiltViewModel()
+    ) // This will likely fail in preview if AuthViewModel has non-previewable dependencies
 }
 
 @Composable
 fun SplashScreen(navController: NavController, authViewModel: AuthViewModel = hiltViewModel()) {
-    val isLoggedIn = authViewModel.isLoggedIn.collectAsState().value
+    val isLoggedIn = authViewModel.isLoggedIn.collectAsState(initial = false).value
+
 
     Box(Modifier.fillMaxSize()) {
         Column(
@@ -96,7 +100,7 @@ fun SplashScreen(navController: NavController, authViewModel: AuthViewModel = hi
                         inclusive = true
                     }
                     // Ensure Home is single top or clear back stack appropriately
-                     launchSingleTop = true
+                    launchSingleTop = true
                 }
             } else {
                 navController.navigate(Screens.Login.route) {

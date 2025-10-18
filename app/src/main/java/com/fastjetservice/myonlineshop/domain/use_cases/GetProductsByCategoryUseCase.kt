@@ -9,20 +9,20 @@ import javax.inject.Inject
 /**
  * این Use Case وظیفه دریافت و فیلتر کردن محصولات بر اساس دسته‌بندی را بر عهده دارد.
  */
-class GetProductsByCategoryUseCase @Inject constructor(
+class SearchProductsByNameUseCase @Inject constructor(
     private val productRepository: ProductRepository
 ) {
 
     /**
      * با دریافت نام دسته‌بندی، جریانی از لیست محصولات مربوط به آن دسته را برمی‌گرداند.
-     * @param category نام دسته‌بندی برای فیلتر کردن.
+     * @param query نام  برای فیلتر کردن.
      */
-    operator fun invoke(category: String): Flow<List<Product>> {
+    operator fun invoke(query: String): Flow<List<Product>> {
         return productRepository.getProducts().map { products ->
-            if (category.equals("all", ignoreCase = true)) {
-                products // اگر دسته‌بندی "all" باشد، همه محصولات را برگردان
+            if (query.equals("", ignoreCase = true)) {
+                products // همه محصولات را برگردان
             } else {
-                products.filter { it.category.equals(category, ignoreCase = true) }
+                products.filter { it.name.contains(query, ignoreCase = true) }
             }
         }
     }

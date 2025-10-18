@@ -52,10 +52,12 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.fastjetservice.myonlineshop.R
+import com.fastjetservice.myonlineshop.domain.model.ProductPopular
 import com.fastjetservice.myonlineshop.ui.navigation.Screens
 import com.fastjetservice.myonlineshop.ui.screens.common.AnimatedNavDrawer
 import com.fastjetservice.myonlineshop.ui.screens.common.AppBottomBar
 import com.fastjetservice.myonlineshop.ui.screens.common.AppTopBar
+import com.fastjetservice.myonlineshop.ui.screens.common.MostPopular
 
 /**
  * یک تابع پیش‌نمایش برای نمایش صفحه `ChosenClothes` در محیط توسعه.
@@ -370,17 +372,13 @@ fun ChosenClothes(imgId: Int?, navController: NavController) {
                 ) {
                     items(productsPopular) { item ->
                         MostPopular(
-                            imgId = item.imgId,
+                            imgId = item.imgId.toString().toInt(),
                             title = item.title,
                             oldPrice = item.oldPrice,
                             newPrice = item.newPrice,
                             discount = item.discount,
                             hasDiscount = item.hasDiscount,
-                            titleFontSize = 16,
-                            newPriceFontSize = 12,
-                            oldPriceFontSize = 10,
                             navController = navController,
-                            isBookMarked = item.isBookMarked
                         )
                     }
                 }

@@ -2,6 +2,7 @@ package com.fastjetservice.myonlineshop.domain.use_cases
 
 import com.fastjetservice.myonlineshop.domain.model.Product
 import com.fastjetservice.myonlineshop.domain.model.Resource
+import com.fastjetservice.myonlineshop.domain.model.SingleProduct
 import com.fastjetservice.myonlineshop.domain.repository.ProductRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -20,7 +21,7 @@ class GetProductDetailsUseCase @Inject constructor(
      * @param id شناسه محصول مورد نظر.
      * @return یک Flow که وضعیت عملیات را در قالب Resource منتشر می‌کند.
      */
-    operator fun invoke(id: Long): Flow<Resource<Product>> = flow {
+    operator fun invoke(id: Int): Flow<Resource<SingleProduct>> = flow {
         try {
             emit(Resource.Loading())
             val product = productRepository.getProductById(id)

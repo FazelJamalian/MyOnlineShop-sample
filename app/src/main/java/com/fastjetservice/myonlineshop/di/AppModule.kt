@@ -1,6 +1,7 @@
 package com.fastjetservice.myonlineshop.di
 
 import android.content.Context
+import androidx.navigation.NavController
 import androidx.room.Room
 import com.fastjetservice.myonlineshop.data.local.db.AppDatabase
 import com.fastjetservice.myonlineshop.data.local.db.dao.ProductDao
@@ -8,8 +9,10 @@ import com.fastjetservice.myonlineshop.data.local.db.dao.UserDao
 import com.fastjetservice.myonlineshop.data.local.ds.DataStoreManager
 import com.fastjetservice.myonlineshop.data.remote.api.ApiService
 import com.fastjetservice.myonlineshop.data.repository.AuthRepositoryImpl
+import com.fastjetservice.myonlineshop.data.repository.HomeRepositoryImpl
 import com.fastjetservice.myonlineshop.data.repository.ProductRepositoryImpl
 import com.fastjetservice.myonlineshop.domain.repository.AuthRepository
+import com.fastjetservice.myonlineshop.domain.repository.HomeRepository
 import com.fastjetservice.myonlineshop.domain.repository.ProductRepository
 import dagger.Module
 import dagger.Provides
@@ -73,12 +76,18 @@ object AppModule {
 
     @Provides
     @Singleton
+    fun provideDataStoreManager(@ApplicationContext context: Context): DataStoreManager {
+        return DataStoreManager(context.applicationContext) // Use applicationContext for safety
+    }
+
+    @Provides
+    @Singleton
     fun provideAuthRepository(
         api: ApiService,
         userDao: UserDao,
         ds: DataStoreManager // Added DataStoreManager
     ): AuthRepository {
-        return AuthRepositoryImpl(api, userDao, ds) // Pass DataStoreManager
+        return AuthRepositoryImpl(api, userDao, ds)
     }
 
     @Provides
@@ -87,12 +96,14 @@ object AppModule {
         api: ApiService,
         productDao: ProductDao,
     ): ProductRepository {
-        return ProductRepositoryImpl(api, productDao) // Pass DataStoreManager
+        return ProductRepositoryImpl(api, productDao)
     }
 
     @Provides
     @Singleton
-    fun provideDataStoreManager(@ApplicationContext context: Context): DataStoreManager {
-        return DataStoreManager(context.applicationContext) // Use applicationContext for safety
+    fun provideHomeRepository(
+        api: ApiService,
+    ): HomeRepository {
+        return HomeRepositoryImpl(api)
     }
 }

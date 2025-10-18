@@ -7,7 +7,6 @@ import com.fastjetservice.myonlineshop.data.remote.api.ApiService
 import com.fastjetservice.myonlineshop.data.remote.dto.model.GeneralResponse
 import com.fastjetservice.myonlineshop.data.remote.dto.request.OtpRequest
 import com.fastjetservice.myonlineshop.data.remote.dto.request.OtpVerifyRequest
-import com.fastjetservice.myonlineshop.data.remote.dto.response.VerifyOtpResponse
 import com.fastjetservice.myonlineshop.domain.model.User
 import com.fastjetservice.myonlineshop.domain.repository.AuthRepository
 import javax.inject.Inject
@@ -19,29 +18,31 @@ class AuthRepositoryImpl @Inject constructor(
     private val ds: DataStoreManager
 ) : AuthRepository {
 
-    override suspend fun requestOtp(identifier: String): GeneralResponse {
-        return api.requestOtpApi(OtpRequest(identifier))
+    override suspend fun requestOtp(email: String): GeneralResponse {
+        return api.requestOtpApi(OtpRequest(email))
     }
 
-    override suspend fun verifyOtp(identifier: String, code: String): VerifyOtpResponse {
+    override suspend fun verifyOtp(email: String, code: String): GeneralResponse {
+        val response = api.verifyOtpApi(OtpVerifyRequest(email, code))
+        val result = GeneralResponse(response.success, response.message)
+        if (response.success) {
 
-        val response = api.verifyOtpApi(OtpVerifyRequest(identifier, code))
+            val entity = UserEntity(
+                id = response.user?.id ?: 0,
+                name = response.user?.name,
+                avatar = response.user?.avatar,
+                phone = response.user?.phone ?: "",
+                email = response.user?.email,
+                birthday = response.user?.birthday,
+                gender = response.user?.genderEnum?.toString()
+            )
 
-        val entity = UserEntity(
-            id = response.user?.id ?: 0,
-            name = response.user?.name,
-            avatar = response.user?.avatar,
-            phone = response.user?.phone ?: "",
-            email = response.user?.email,
-            birthday = response.user?.birthday,
-            gender = response.user?.genderEnum?.toString()
-        )
-        userDao.insertUser(entity)
-
-        // ذخیره در Room
-        ds.saveLoginState(true)
-
-        return response
+            // ذخیره در Room
+            userDao.insertUser(entity)
+            //DataStore ذخیره وضعیت لاگین در
+            ds.saveLoginState(true)
+        }
+        return result
     }
 
     override suspend fun getUser(): User? {
@@ -52,7 +53,7 @@ class AuthRepositoryImpl @Inject constructor(
     }
 
     override suspend fun logout(): Boolean {
-        //..................TODO
+        userDao.clearUser()
         ds.saveLoginState(false)
         return true
     }

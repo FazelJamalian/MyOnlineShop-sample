@@ -25,7 +25,7 @@ class CalculateCartSummaryUseCase @Inject constructor(
      * با دریافت لیستی از آیتم‌های سبد خرید، محاسبات را انجام داده و نتیجه را برمی‌گرداند.
      * @param cartItems لیستی از آیتم‌های موجود در سبد خرید.
      */
-    operator fun invoke(cartItems: List<CartItem>): CartSummary {
+    suspend operator fun invoke(cartItems: List<CartItem>): CartSummary {
         var totalOriginalPrice = 0.0
         var finalPrice = 0.0
 

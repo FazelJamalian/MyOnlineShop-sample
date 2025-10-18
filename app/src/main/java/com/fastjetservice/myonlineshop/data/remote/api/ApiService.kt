@@ -4,6 +4,7 @@ import com.fastjetservice.myonlineshop.data.remote.dto.model.GeneralResponse
 import com.fastjetservice.myonlineshop.data.remote.dto.model.SingleProductDto
 import com.fastjetservice.myonlineshop.data.remote.dto.request.OtpRequest
 import com.fastjetservice.myonlineshop.data.remote.dto.request.OtpVerifyRequest
+import com.fastjetservice.myonlineshop.data.remote.dto.response.HomeResponse
 import com.fastjetservice.myonlineshop.data.remote.dto.response.VerifyOtpResponse
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -27,14 +28,14 @@ interface ApiService {
         @Body request: OtpVerifyRequest
     ): VerifyOtpResponse
 
-    @GET("home")
-    suspend fun getHomeApi(): List<SingleProductDto>
+    @GET("api/home")
+    suspend fun getHomeApi(): HomeResponse
 
     @GET("products")
     suspend fun getProductsApi(): List<SingleProductDto>
 
     @GET("product/{id}")
     suspend fun getProductByIdApi(
-        @Path("id") id: Long
+        @Path("id") id: Int
     ): SingleProductDto
 }
