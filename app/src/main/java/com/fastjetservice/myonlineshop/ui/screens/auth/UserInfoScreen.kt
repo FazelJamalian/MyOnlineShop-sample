@@ -1,5 +1,6 @@
 package com.fastjetservice.myonlineshop.ui.screens.auth
 
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -17,49 +18,45 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
 import com.fastjetservice.myonlineshop.R
 import com.fastjetservice.myonlineshop.ui.navigation.Screens
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
-/**
- * یک تابع پیش‌نمایش برای نمایش صفحه `UserInfoScreen` در محیط توسعه.
- */
-@Preview(showBackground = true)
 @Composable
-fun UserInfoScreenPreview() {
-    val previewNavController = rememberNavController()
-    UserInfoScreen(navController = previewNavController)
-}
+fun UserInfoScreen(
+    navController: NavController,
+    viewModel: AuthViewModel = hiltViewModel(),
+    email: String
+) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
 
-/**
- * این کامپوزبل، صفحه‌ای را برای دریافت اطلاعات اولیه کاربر (نام و نام خانوادگی) پیاده‌سازی می‌کند.
- *
- * این صفحه معمولاً پس از اولین ورود یا ثبت‌نام کاربر نمایش داده می‌شود و از کاربر می‌خواهد
- * نام خود را وارد کند. پس از ثبت اطلاعات، کاربر به صفحه اصلی اپلیکیشن هدایت می‌شود.
- *
- * @param navController کنترل‌کننده ناوبری برای مدیریت جابجایی بین صفحات.
- */
-@Composable
-fun UserInfoScreen(navController: NavController) {
     var fullName by remember {
         mutableStateOf("")
+    }
+    LaunchedEffect(Unit) {
+        fullName = viewModel.getUserName(email).message
     }
     Column(
         modifier = Modifier
@@ -153,9 +150,15 @@ fun UserInfoScreen(navController: NavController) {
                     shape = RoundedCornerShape(14.dp)
                 ),
             onClick = {
-                // TODO: نام کاربر باید در ViewModel ذخیره و به سرور ارسال شود.
-                navController.navigate(Screens.Home.route) {
-                    popUpTo(Screens.Home.route) { inclusive = true }
+                if (fullName.isNotEmpty()) {
+                    scope.launch {
+                        val setName = viewModel.setUserName(email = email, name = fullName)
+                        Toast.makeText(ctx, setName.message, Toast.LENGTH_SHORT).show()
+                        delay(2000)
+                    }
+                    navController.navigate(Screens.Home.route) {
+                        popUpTo(Screens.Home.route) { inclusive = true }
+                    }
                 }
             },
             colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)

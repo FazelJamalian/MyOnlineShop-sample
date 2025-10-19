@@ -6,25 +6,25 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.fastjetservice.myonlineshop.ui.screens.profile.ChangingPassScreen
-import com.fastjetservice.myonlineshop.ui.screens.profile.InformationScreen
-import com.fastjetservice.myonlineshop.ui.screens.profile.MYNotificationsScreen
-import com.fastjetservice.myonlineshop.ui.screens.cart.MyAddressScreen
-import com.fastjetservice.myonlineshop.ui.screens.profile.MyBookMarksScreen
-import com.fastjetservice.myonlineshop.ui.screens.profile.MyExperienceShoppingScreen
-import com.fastjetservice.myonlineshop.ui.screens.profile.MyOrdersScreen
-import com.fastjetservice.myonlineshop.ui.screens.profile.ProfileScreen
-import com.fastjetservice.myonlineshop.ui.screens.products.CategoriesScreen
-import com.fastjetservice.myonlineshop.ui.screens.products.ChosenClothes
-import com.fastjetservice.myonlineshop.ui.screens.cart.FinalPaymentScreen
-import com.fastjetservice.myonlineshop.ui.screens.home.HomeScreen
-import com.fastjetservice.myonlineshop.ui.screens.products.MensShirtScreen
-import com.fastjetservice.myonlineshop.ui.screens.products.ProductScreen
-import com.fastjetservice.myonlineshop.ui.screens.cart.ShoppingCartScreen
 import com.fastjetservice.myonlineshop.ui.screens.auth.ConfirmCodeScreen
 import com.fastjetservice.myonlineshop.ui.screens.auth.LoginScreen
 import com.fastjetservice.myonlineshop.ui.screens.auth.SplashScreen
 import com.fastjetservice.myonlineshop.ui.screens.auth.UserInfoScreen
+import com.fastjetservice.myonlineshop.ui.screens.cart.FinalPaymentScreen
+import com.fastjetservice.myonlineshop.ui.screens.cart.MyAddressScreen
+import com.fastjetservice.myonlineshop.ui.screens.cart.ShoppingCartScreen
+import com.fastjetservice.myonlineshop.ui.screens.home.HomeScreen
+import com.fastjetservice.myonlineshop.ui.screens.products.CategoriesScreen
+import com.fastjetservice.myonlineshop.ui.screens.products.ChosenClothes
+import com.fastjetservice.myonlineshop.ui.screens.products.MensShirtScreen
+import com.fastjetservice.myonlineshop.ui.screens.products.ProductScreen
+import com.fastjetservice.myonlineshop.ui.screens.profile.ChangingPassScreen
+import com.fastjetservice.myonlineshop.ui.screens.profile.InformationScreen
+import com.fastjetservice.myonlineshop.ui.screens.profile.MYNotificationsScreen
+import com.fastjetservice.myonlineshop.ui.screens.profile.MyBookMarksScreen
+import com.fastjetservice.myonlineshop.ui.screens.profile.MyExperienceShoppingScreen
+import com.fastjetservice.myonlineshop.ui.screens.profile.MyOrdersScreen
+import com.fastjetservice.myonlineshop.ui.screens.profile.ProfileScreen
 
 
 @Composable
@@ -85,6 +85,17 @@ fun MyNavGraph() {
             val email = it.arguments?.getString("0")
             ConfirmCodeScreen(navController, email = email.toString())
         }
+        composable(
+            route = Screens.UserInfo.routeWithArgs("0:email"),
+            arguments = listOf(
+                navArgument("0") {
+                    type = NavType.StringType
+                }
+            )
+        ) {
+            val email = it.arguments?.getString("0")
+            UserInfoScreen(navController, email = email.toString())
+        }
 
         composable(route = Screens.Profile.route) {
             ProfileScreen(navController = navController)
@@ -99,9 +110,6 @@ fun MyNavGraph() {
             MyBookMarksScreen(navController)
         }
 
-        composable(route = Screens.UserInfo.route) {
-            UserInfoScreen(navController)
-        }
         composable(route = Screens.Categories.route) {
             CategoriesScreen(navController)
         }

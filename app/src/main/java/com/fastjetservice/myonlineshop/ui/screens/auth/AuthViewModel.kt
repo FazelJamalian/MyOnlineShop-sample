@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fastjetservice.myonlineshop.data.local.ds.DataStoreManager
 import com.fastjetservice.myonlineshop.data.remote.dto.model.GeneralResponse
+import com.fastjetservice.myonlineshop.domain.use_case.GetUserNameUseCase
+import com.fastjetservice.myonlineshop.domain.use_case.SetUserNameUseCase
 import com.fastjetservice.myonlineshop.domain.use_cases.LoginUserUseCase
 import com.fastjetservice.myonlineshop.domain.use_cases.VerifyOtpUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -17,6 +19,8 @@ import javax.inject.Inject
 class AuthViewModel @Inject constructor(
     private val loginUserUseCase: LoginUserUseCase,
     private val verifyOtpUseCase: VerifyOtpUseCase,
+    private val getUserUseCase: GetUserNameUseCase,
+    private val setUserNameUseCase: SetUserNameUseCase,
     private val dataStoreManager: DataStoreManager
 ) : ViewModel() {
 
@@ -64,6 +68,29 @@ class AuthViewModel @Inject constructor(
         }
     }
 
+    suspend fun getUserName(email: String): GeneralResponse {
+        _isLoading.value = true
+        return try {
+            getUserUseCase(email)
+        } catch (e: Exception) {
+            Log.e("AuthViewModel", "Error in getUserName: ${e.message}")
+            GeneralResponse(success = false, message = e.message ?: "Failed to get user name")
+        } finally {
+            _isLoading.value = false
+        }
+    }
+
+    suspend fun setUserName(email: String,name: String): GeneralResponse {
+        _isLoading.value = true
+        return try {
+            setUserNameUseCase(email = email, name = name)
+        } catch (e: Exception) {
+            Log.e("AuthViewModel", "Error in setUserName: ${e.message}")
+            GeneralResponse(success = false, message = e.message ?: "An unknown error occurred")
+        } finally {
+            _isLoading.value = false
+        }
+    }
 
 
 }

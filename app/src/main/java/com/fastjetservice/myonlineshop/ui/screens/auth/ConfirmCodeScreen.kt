@@ -290,9 +290,9 @@ fun ConfirmCodeScreen(
                             // 5. Now, handle the result on the Main thread
                             if (verifyResult.success) {
 
-
+// paramsWithArgs(emailValue)
                                 // On success, navigate. This is now safe.
-                                navController.navigate(Screens.UserInfo.route) {
+                                navController.navigate(Screens.UserInfo.paramsWithArgs(email)) {
                                     // Clear the back stack up to the Login screen
                                     popUpTo(Screens.Login.route) {
                                         inclusive = true

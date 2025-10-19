@@ -7,6 +7,7 @@ import com.fastjetservice.myonlineshop.data.remote.api.ApiService
 import com.fastjetservice.myonlineshop.data.remote.dto.model.GeneralResponse
 import com.fastjetservice.myonlineshop.data.remote.dto.request.OtpRequest
 import com.fastjetservice.myonlineshop.data.remote.dto.request.OtpVerifyRequest
+import com.fastjetservice.myonlineshop.data.remote.dto.request.SetNameRequest
 import com.fastjetservice.myonlineshop.domain.model.User
 import com.fastjetservice.myonlineshop.domain.repository.AuthRepository
 import javax.inject.Inject
@@ -42,6 +43,18 @@ class AuthRepositoryImpl @Inject constructor(
             //DataStore ذخیره وضعیت لاگین در
             ds.saveLoginState(true)
         }
+        return result
+    }
+
+    override suspend fun getUserName(email: String): GeneralResponse {
+        val response = api.getUserName(OtpRequest(email))
+        val result = GeneralResponse(response.success, response.message)
+        return result
+    }
+
+    override suspend fun setUserName(email: String,name: String): GeneralResponse {
+        val response = api.setUserName(SetNameRequest(email = email, name = name))
+        val result = GeneralResponse(response.success, response.message)
         return result
     }
 

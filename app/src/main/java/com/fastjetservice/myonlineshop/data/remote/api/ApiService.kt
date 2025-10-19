@@ -4,6 +4,7 @@ import com.fastjetservice.myonlineshop.data.remote.dto.model.GeneralResponse
 import com.fastjetservice.myonlineshop.data.remote.dto.model.SingleProductDto
 import com.fastjetservice.myonlineshop.data.remote.dto.request.OtpRequest
 import com.fastjetservice.myonlineshop.data.remote.dto.request.OtpVerifyRequest
+import com.fastjetservice.myonlineshop.data.remote.dto.request.SetNameRequest
 import com.fastjetservice.myonlineshop.data.remote.dto.response.HomeResponse
 import com.fastjetservice.myonlineshop.data.remote.dto.response.VerifyOtpResponse
 import retrofit2.http.Body
@@ -27,6 +28,16 @@ interface ApiService {
     suspend fun verifyOtpApi(
         @Body request: OtpVerifyRequest
     ): VerifyOtpResponse
+
+    @POST("/api/get/name")
+    suspend fun getUserName(
+        @Body request: OtpRequest
+    ): GeneralResponse
+
+    @POST("/api/set/name")
+    suspend fun setUserName(
+        @Body request: SetNameRequest
+    ): GeneralResponse
 
     @GET("api/home")
     suspend fun getHomeApi(): HomeResponse
