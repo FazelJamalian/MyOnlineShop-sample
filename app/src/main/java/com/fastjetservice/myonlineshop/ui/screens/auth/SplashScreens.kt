@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -38,13 +39,13 @@ fun SplashScreenPreview() { // Create a new Preview function
     // For now, this preview might not reflect the dynamic navigation logic.
     SplashScreen(
         navController = previewNavController,
-        authViewModel = hiltViewModel()
+        viewModel = hiltViewModel()
     ) // This will likely fail in preview if AuthViewModel has non-previewable dependencies
 }
 
 @Composable
-fun SplashScreen(navController: NavController, authViewModel: AuthViewModel = hiltViewModel()) {
-    val isLoggedIn = authViewModel.isLoggedIn.collectAsState(initial = false).value
+fun SplashScreen(navController: NavController, viewModel: AuthViewModel = hiltViewModel()) {
+    val isLoggedIn by viewModel.isLoggedIn.collectAsState(initial = false)
 
 
     Box(Modifier.fillMaxSize()) {
@@ -92,24 +93,15 @@ fun SplashScreen(navController: NavController, authViewModel: AuthViewModel = hi
             )
         }
 
-        LaunchedEffect(Unit) {
-            delay(4000)
-            if (isLoggedIn) {
-                navController.navigate(Screens.Home.route) {
-                    popUpTo(navController.graph.startDestinationId) { // Pop up to the start destination of the graph
-                        inclusive = true
-                    }
-                    // Ensure Home is single top or clear back stack appropriately
-                    launchSingleTop = true
+        LaunchedEffect(key1 = true) {
+            delay(3000) // Keep a delay for the splash screen duration
+            val destination = if (isLoggedIn) Screens.Home.route else Screens.Login.route
+            navController.navigate(destination) {
+                // Pop everything up to the start destination off the back stack
+                popUpTo(navController.graph.startDestinationId) {
+                    inclusive = true
                 }
-            } else {
-                navController.navigate(Screens.Login.route) {
-                    popUpTo(navController.graph.startDestinationId) { // Pop up to the start destination of the graph
-                        inclusive = true
-                    }
-                    // Ensure Login is single top or clear back stack appropriately
-                    launchSingleTop = true
-                }
+                launchSingleTop = true
             }
         }
     }

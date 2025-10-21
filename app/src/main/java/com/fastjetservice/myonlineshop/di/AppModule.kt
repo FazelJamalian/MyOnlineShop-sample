@@ -1,7 +1,6 @@
 package com.fastjetservice.myonlineshop.di
 
 import android.content.Context
-import androidx.navigation.NavController
 import androidx.room.Room
 import com.fastjetservice.myonlineshop.data.local.db.AppDatabase
 import com.fastjetservice.myonlineshop.data.local.db.dao.ProductDao
@@ -14,6 +13,7 @@ import com.fastjetservice.myonlineshop.data.repository.ProductRepositoryImpl
 import com.fastjetservice.myonlineshop.domain.repository.AuthRepository
 import com.fastjetservice.myonlineshop.domain.repository.HomeRepository
 import com.fastjetservice.myonlineshop.domain.repository.ProductRepository
+import com.fastjetservice.myonlineshop.util.Constants.BASE_URL
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -40,7 +40,7 @@ object AppModule {
             .build()
 
         return Retrofit.Builder()
-            .baseUrl("http://10.0.2.2:8080/")
+            .baseUrl(BASE_URL)
             .addConverterFactory(GsonConverterFactory.create())
             .client(client)
             .build()

@@ -2,6 +2,7 @@ package com.fastjetservice.myonlineshop.ui.screens.home
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
@@ -17,6 +19,8 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
@@ -56,8 +60,8 @@ import com.fastjetservice.myonlineshop.domain.model.Product
 import com.fastjetservice.myonlineshop.ui.screens.common.AnimatedNavDrawer
 import com.fastjetservice.myonlineshop.ui.screens.common.AppBottomBar
 import com.fastjetservice.myonlineshop.ui.screens.common.AppTopBar
-import com.fastjetservice.myonlineshop.ui.screens.common.CategoriesUiItems
 import com.fastjetservice.myonlineshop.ui.screens.common.MostPopular
+import com.fastjetservice.myonlineshop.util.Constants
 
 @Preview(showBackground = true)
 @Composable
@@ -122,11 +126,12 @@ fun BannersSection(banners: List<Banner>) {
             state = pagerState,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(200.dp)
+                .height(220.dp)
                 .padding(top = 30.dp, start = 16.dp, end = 16.dp, bottom = 30.dp)
         ) { page ->
+            val imageUrl = Constants.BASE_URL + banners[page].image
             AsyncImage(
-                model = banners[page].image,
+                model = imageUrl,
                 contentDescription = "slider",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxWidth()
@@ -187,13 +192,39 @@ fun SearchSection(filteredBy: String, onValueChange: (String) -> Unit) {
 
 @Composable
 fun CategoriesSection(categories: List<Category>) {
+
     LazyRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(end = 20.dp), reverseLayout = true
     ) {
         items(categories) { item ->
-            CategoriesUiItems(item.image.toString().toInt(), item.name.toString())
+            val imageUrl = Constants.BASE_URL + item.image
+            Card(
+                modifier = Modifier
+                    .width(80.dp)
+                    .height(96.dp)
+                    .padding(start = 10.dp, top = 20.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White)
+            ) {
+                Column(
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    AsyncImage(
+                        model = imageUrl,
+                        contentDescription = item.name.toString(),
+                        modifier = Modifier
+                            .size(43.dp)
+                            .padding(4.dp)
+                    )
+                    Text(
+                        text = item.name.toString(),
+                        modifier = Modifier.padding(top = 6.dp)
+                    )
+                }
+            }
         }
     }
 }
@@ -236,12 +267,13 @@ fun ProductsSection(products: List<Product>, navController: NavController) {
             .padding(end = 10.dp), reverseLayout = true
     ) {
         items(products) { item ->
+            val imageUrl = Constants.BASE_URL + item.image
             MostPopular(
-                imgId = item.image.toString().toInt(),
+                imageUrl = imageUrl,
                 title = item.name,
                 oldPrice = item.price + item.discount,
-                newPrice = item.price.toString(),
-                discount = item.discount?.toString() ?: "",
+                newPrice = item.price,
+                discount = item.discount ?: "",
                 hasDiscount = item.discount != null,
                 navController = navController,
             )

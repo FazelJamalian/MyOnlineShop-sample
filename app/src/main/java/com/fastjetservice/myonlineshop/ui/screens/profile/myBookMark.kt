@@ -42,6 +42,7 @@ import com.fastjetservice.myonlineshop.ui.screens.common.AnimatedNavDrawer
 import com.fastjetservice.myonlineshop.ui.screens.common.AppBottomBar
 import com.fastjetservice.myonlineshop.ui.screens.common.AppTopBar
 import com.fastjetservice.myonlineshop.ui.screens.common.MostPopular
+import com.fastjetservice.myonlineshop.util.Constants
 
 @Preview(showBackground = true)
 @Composable
@@ -136,8 +137,9 @@ fun MyBookMarksScreen(navController: NavController) {
                     contentPadding = PaddingValues(top = 10.dp)
                 ) {
                     items(productsPopular) { item ->
+                        val imageUrl = Constants.BASE_URL + item.imgId
                         MostPopular(
-                            imgId = item.imgId,
+                            imageUrl = imageUrl,
                             title = item.title,
                             oldPrice = item.oldPrice,
                             newPrice = item.newPrice,

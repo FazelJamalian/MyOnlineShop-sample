@@ -1,6 +1,5 @@
 package com.fastjetservice.myonlineshop.ui.screens.common
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
@@ -31,7 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -39,11 +37,12 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import coil.compose.AsyncImage
 import com.fastjetservice.myonlineshop.ui.navigation.Screens
 
 @Composable
 fun MostPopular(
-    imgId: Int,
+    imageUrl: String,
     title: String,
     oldPrice: String,
     newPrice: String,
@@ -55,6 +54,7 @@ fun MostPopular(
     navController: NavController,
     isBookMarked: Boolean = false
 ) {
+
     Box(
         modifier = Modifier
             .padding(start = 10.dp, bottom = 10.dp)
@@ -72,9 +72,9 @@ fun MostPopular(
                 .padding(top = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Image(
-                painter = painterResource(imgId),
-                contentDescription = "shirt",
+            AsyncImage(
+                model = imageUrl,
+                contentDescription = "product",
                 modifier = Modifier
                     .size(140.dp)
                     .padding(top = 10.dp)
