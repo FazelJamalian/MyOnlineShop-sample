@@ -84,7 +84,7 @@ fun AppTopBar(scope: CoroutineScope, drawerState: DrawerState) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Image(
-                    painter = painterResource(R.drawable.shayanazimi),
+                    painter = painterResource(R.drawable.fazel_jamalian),
                     contentDescription = "prof image",
                     contentScale = ContentScale.Crop,
                     modifier = Modifier

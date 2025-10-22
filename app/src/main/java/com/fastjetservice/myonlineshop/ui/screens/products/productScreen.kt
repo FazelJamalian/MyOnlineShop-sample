@@ -2,7 +2,6 @@ package com.fastjetservice.myonlineshop.ui.screens.products
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -20,6 +19,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -33,6 +34,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -43,6 +45,8 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -52,74 +56,97 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
+import coil.compose.AsyncImage
 import com.fastjetservice.myonlineshop.R
-import com.fastjetservice.myonlineshop.domain.model.FakeData
+import com.fastjetservice.myonlineshop.domain.model.SingleProduct
 import com.fastjetservice.myonlineshop.ui.screens.common.AnimatedNavDrawer
 import com.fastjetservice.myonlineshop.ui.screens.common.AppBottomBar
 import com.fastjetservice.myonlineshop.ui.screens.common.AppTopBar
 import com.fastjetservice.myonlineshop.ui.screens.common.MostPopular
 import com.fastjetservice.myonlineshop.util.Constants
 
-@Preview(showBackground = true)
-@Composable
-fun ProductScreenPreview() { // Create a new Preview function
-    val previewNavController = rememberNavController()
-    ProductScreen(navController = previewNavController)
-}
 
 @Composable
-fun ProductScreen(navController: NavController) {
+fun ProductScreen(
+    navController: NavController,
+    viewModel: ProductViewModel = hiltViewModel(),
+    productId: String
+) {
     val scope = rememberCoroutineScope()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
+
+    // 1. Observe the product state from the ViewModel.
+    // The `by` keyword unwraps the State object directly into a `SingleProduct?` type.
+    val singleProduct by viewModel.singleProduct
+
+    // 2. Use LaunchedEffect to safely trigger the data loading.
+    // This will run once when the screen appears, and re-run if `productId` ever changes.
+    LaunchedEffect(key1 = productId) {
+        val id = productId.toIntOrNull()
+        if (id != null) {
+            viewModel.getProductById(id)
+        }
+    }
 
     val itemsForClick = listOf("محصولات مشابه", "نظرات", "ویژگی ها", "توضیحات")
     val itemSelected = remember {
         mutableStateListOf(false, false, false, false)
     }
-    val comments = remember {
-        mutableStateListOf(
-            UserCommentModal(
-                name = "سعیده زینلی",
-                comment = "متن نظر کاربر در اینجا نوشته می شود",
-                rate = 4.5f
-            ),
-            UserCommentModal(
-                name = "الهه لطفی",
-                comment = "عالی بود، پیشنهاد می کنم یبار امتحان کنین :)",
-                rate = 4.5f
-            ),
-            UserCommentModal(
-                name = "محنا خلیلی",
-                comment = "امکان سفارش چند رنگ رو دارم؟",
-                rate = 4.5f
-            ),
-            UserCommentModal(
-                name = "فاطمه خسروی",
-                comment = "بله با شماره 131545454 ثبت سفارش کنین",
-                rate = 4.5f
-            ),
-            UserCommentModal(
-                name = "محنا خلیلی",
-                comment = "ممنون از لطفتون",
-                rate = 4.5f
-            )
-        )
-    }
+    val comments = singleProduct?.comments
+//
+//        data class UserCommentModal(
+//    val name: String,
+//    val comment: String,
+//    val rate: Float
+//)
+//
+//        remember {
+//        mutableStateListOf(
+//            UserCommentModal(
+//                name = "سعیده زینلی",
+//                comment = "متن نظر کاربر در اینجا نوشته می شود",
+//                rate = 4.5f
+//            ),
+//            UserCommentModal(
+//                name = "الهه لطفی",
+//                comment = "عالی بود، پیشنهاد می کنم یبار امتحان کنین :)",
+//                rate = 4.5f
+//            ),
+//            UserCommentModal(
+//                name = "محنا خلیلی",
+//                comment = "امکان سفارش چند رنگ رو دارم؟",
+//                rate = 4.5f
+//            ),
+//            UserCommentModal(
+//                name = "فاطمه خسروی",
+//                comment = "بله با شماره 131545454 ثبت سفارش کنین",
+//                rate = 4.5f
+//            ),
+//            UserCommentModal(
+//                name = "محنا خلیلی",
+//                comment = "ممنون از لطفتون",
+//                rate = 4.5f
+//            )
+//        )
+//    }
 
-    val productsPopular = FakeData.productsPopular
+//    val productsPopular = FakeData.productsPopular
+    val productsPopular by viewModel.products.collectAsState()
+
 
     Scaffold(
         topBar = { AppTopBar(scope, drawerState) },
@@ -131,243 +158,301 @@ fun ProductScreen(navController: NavController) {
                 .padding(innerPadding)
         ) {
             Box(contentAlignment = Alignment.BottomCenter) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(color = Color(0xffFCF3EC))
-                        .verticalScroll(rememberScrollState()),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Card(
-                        colors = CardDefaults.cardColors(containerColor = Color(0xffEBEBEB)),
-                        elevation = CardDefaults.elevatedCardElevation(0.dp),
+                // 3. Check if the product data is available before trying to display it.
+                if (singleProduct != null && singleProduct!!.images.isNotEmpty()) {
+                    Column(
                         modifier = Modifier
-                            .width(345.dp)
-                            .wrapContentHeight()
-                            .padding(top = 20.dp)
-                            .background(Color.Transparent, shape = RoundedCornerShape(18.dp))
-                            .animateContentSize(tween(1200)),
-                        shape = RoundedCornerShape(18.dp)
+                            .fillMaxSize()
+                            .background(color = Color(0xffFCF3EC))
+                            .verticalScroll(rememberScrollState()),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally
+                        Card(
+                            colors = CardDefaults.cardColors(containerColor = Color(0xffEBEBEB)),
+                            elevation = CardDefaults.elevatedCardElevation(0.dp),
+                            modifier = Modifier
+                                .width(345.dp)
+                                .wrapContentHeight()
+                                .padding(top = 20.dp)
+                                .background(Color.Transparent, shape = RoundedCornerShape(18.dp))
+                                .animateContentSize(tween(1200)),
+                            shape = RoundedCornerShape(18.dp)
                         ) {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                                DiscountFunction()
-                            }
-                            Image(
-                                painter = painterResource(R.drawable.productimage),
-                                contentDescription = "",
-                                modifier = Modifier.size(215.dp)
-                            )
-                            Row(Modifier.fillMaxWidth()) {
-                                Box(
-                                    modifier = Modifier
-                                        .background(
-                                            Color(0xffFFFFFF),
-                                            shape = RoundedCornerShape(
-                                                topStart = 12.dp,
-                                                topEnd = 32.dp
-                                            )
-                                        )
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Row(
+                                    Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.End
                                 ) {
-                                    Row(
-                                        Modifier.padding(10.dp),
-                                        horizontalArrangement = Arrangement.SpaceBetween
-                                    ) {
-                                        BadgedBox(
-                                            badge = {
-                                                Box(contentAlignment = Alignment.Center) {
-                                                    Badge(
-                                                        containerColor = Color.Red,
-                                                        contentColor = Color.White,
-                                                        modifier = Modifier.size(18.dp)
-                                                    )
-                                                    Text(
-                                                        "12",
-                                                        fontSize = 10.sp,
-                                                        color = Color.White
-                                                    )
-                                                }
-                                            },
-                                            modifier = Modifier.padding(horizontal = 5.dp)
-                                        ) {
-                                            Icon(
-                                                painter = painterResource(R.drawable.comment),
-                                                contentDescription = "notification",
-                                                modifier = Modifier.size(27.dp)
-                                            )
-                                        }
-                                        Icon(
-                                            painter = painterResource(R.drawable.save),
-                                            contentDescription = "",
+                                    DiscountFunction()
+                                }
+
+
+                                // 2. Create a PagerState
+                                val pagerState =
+                                    rememberPagerState(pageCount = {
+                                        singleProduct!!.images.size
+                                    })
+
+                                // 3. Implement the HorizontalPager
+                                HorizontalPager(
+                                    state = pagerState,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 16.dp)
+                                        .height(215.dp) // Set a fixed height
+                                ) { page ->
+                                    // Construct the URL for the image at the current page
+                                    val imageUrl =
+                                        Constants.BASE_URL + singleProduct!!.images[page].image
+
+                                    AsyncImage(
+                                        model = imageUrl,
+                                        contentDescription = "Product Image ${page + 1}",
+                                        contentScale = ContentScale.Fit, // Use Fit to see the whole image
+                                        modifier = Modifier
+                                            .padding(horizontal = 16.dp) // Add padding between images
+                                            .clip(RoundedCornerShape(16.dp)) // Clip image to have rounded corners
+                                            .fillMaxSize()
+                                    )
+                                }
+
+                                // (Optional) You can add a pager indicator below the pager
+                                Row(
+                                    Modifier
+                                        .height(20.dp)
+                                        .fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.Center
+                                ) {
+                                    repeat(pagerState.pageCount) { iteration ->
+                                        val color =
+                                            if (pagerState.currentPage == iteration) Color.DarkGray else Color.LightGray
+                                        Box(
                                             modifier = Modifier
-                                                .padding(
-                                                    start = 10.dp,
-                                                    end = 5.dp
-                                                )
-                                                .size(27.dp)
-                                        )
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.Center,
-                                            modifier = Modifier.padding(horizontal = 5.dp)
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Filled.Star,
-                                                contentDescription = "",
-                                                tint = Color.Yellow,
-                                                modifier = Modifier.size(27.dp)
-                                            )
-                                            Text(
-                                                "4.5", fontSize = 16.sp
-                                            )
-                                        }
-                                        Icon(
-                                            painter = painterResource(R.drawable.share),
-                                            contentDescription = "",
-                                            modifier = Modifier
-                                                .size(29.dp)
-                                                .padding(horizontal = 3.dp)
+                                                .padding(2.dp)
+                                                .background(color, RoundedCornerShape(2.dp))
+                                                .size(10.dp)
                                         )
                                     }
                                 }
+                                Row(Modifier.fillMaxWidth()) {
+                                    Box(
+                                        modifier = Modifier
+                                            .background(
+                                                Color(0xffFFFFFF),
+                                                shape = RoundedCornerShape(
+                                                    topStart = 12.dp,
+                                                    topEnd = 32.dp
+                                                )
+                                            )
+                                    ) {
+                                        Row(
+                                            Modifier.padding(10.dp),
+                                            horizontalArrangement = Arrangement.SpaceBetween
+                                        ) {
+                                            BadgedBox(
+                                                badge = {
+                                                    Box(contentAlignment = Alignment.Center) {
+                                                        Badge(
+                                                            containerColor = Color.Red,
+                                                            contentColor = Color.White,
+                                                            modifier = Modifier.size(18.dp)
+                                                        )
+                                                        Text(
+                                                            "12",
+                                                            fontSize = 10.sp,
+                                                            color = Color.White
+                                                        )
+                                                    }
+                                                },
+                                                modifier = Modifier.padding(horizontal = 5.dp)
+                                            ) {
+                                                Icon(
+                                                    painter = painterResource(R.drawable.comment),
+                                                    contentDescription = "notification",
+                                                    modifier = Modifier.size(27.dp)
+                                                )
+                                            }
+                                            Icon(
+                                                painter = painterResource(R.drawable.save),
+                                                contentDescription = "",
+                                                modifier = Modifier
+                                                    .padding(
+                                                        start = 10.dp,
+                                                        end = 5.dp
+                                                    )
+                                                    .size(27.dp)
+                                            )
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.Center,
+                                                modifier = Modifier.padding(horizontal = 5.dp)
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Filled.Star,
+                                                    contentDescription = "",
+                                                    tint = Color.Yellow,
+                                                    modifier = Modifier.size(27.dp)
+                                                )
+                                                Text(
+                                                    "4.5", fontSize = 16.sp
+                                                )
+                                            }
+                                            Icon(
+                                                painter = painterResource(R.drawable.share),
+                                                contentDescription = "",
+                                                modifier = Modifier
+                                                    .size(29.dp)
+                                                    .padding(horizontal = 3.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .width(345.dp)
+                                        .background(
+                                            Color.White,
+                                            shape = RoundedCornerShape(topEnd = 18.dp)
+                                        )
+                                ) {
+                                    Column {
+                                        Text(
+                                            text = singleProduct!!.name,
+                                            textAlign = TextAlign.Right,
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(20.dp),
+                                            fontSize = 16.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        //selecting one or more item to show descriptions & Features & comments and similar products
+                                        LazyRow(
+                                            Modifier
+                                                .padding(horizontal = 5.dp)
+                                                .fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween
+                                        ) {
+                                            items(itemsForClick.size) { index ->
+                                                TextButton(
+                                                    onClick = {
+                                                        itemSelected[index] = !itemSelected[index]
+                                                    },
+                                                    modifier = Modifier
+                                                        .border(
+                                                            1.dp,
+                                                            color = if (itemSelected[index]) Color(
+                                                                0xffEF472C
+                                                            ) else Color.Transparent,
+                                                            shape = RoundedCornerShape(16.dp)
+                                                        )
+                                                        .background(
+                                                            color = if (itemSelected[index]) Color(
+                                                                0xffFCF3EC
+                                                            ) else Color(0xffF8F7F7),
+                                                            shape = RoundedCornerShape(16.dp)
+                                                        ),
+                                                    shape = RoundedCornerShape(16.dp)
+                                                ) {
+                                                    Text(
+                                                        text = itemsForClick[index],
+                                                        color = if (itemSelected[index]) Color(
+                                                            0xffEF472C
+                                                        ) else Color(0xff6F6D6D),
+                                                        fontSize = 14.sp,
+                                                        fontWeight = FontWeight(600),
+                                                    )
+                                                }
+                                            }
+                                        }
+                                        Spacer(Modifier.height(10.dp))
+                                        if (itemSelected.last()) {
+                                            DescriptionFunction(singleProduct)
+                                        }
+                                        if (itemSelected[2]) {
+                                            FeaturesFunction(singleProduct)
+                                        }
+                                    }
+                                }
                             }
-                            Box(
+                        }
+                        Spacer(Modifier.height(35.dp))
+                        if (itemSelected[1]) {
+                            AddCommentFunction()
+                            Text(
+                                text = "نظرات کاربران",
+                                textAlign = TextAlign.Right,
                                 modifier = Modifier
-                                    .width(345.dp)
-                                    .background(
-                                        Color.White,
-                                        shape = RoundedCornerShape(topEnd = 18.dp)
+                                    .width(310.dp)
+                                    .padding(vertical = 8.dp),
+                                fontWeight = FontWeight(700),
+                                fontSize = 18.sp
+                            )
+                            Box(
+                                Modifier
+                                    .width(320.dp)
+                                    .background(Color.White, RoundedCornerShape(18.dp))
+                                    .padding(
+                                        top = 20.dp,
+                                        start = 10.dp,
+                                        end = 10.dp,
+                                        bottom = 10.dp
                                     )
                             ) {
                                 Column {
-                                    Text(
-                                        text = "ست سوییشرت شلوار مردانه",
-                                        textAlign = TextAlign.Right,
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(20.dp),
-                                        fontSize = 16.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    //selecting one or more item to show descriptions & Features & comments and similar products
-                                    LazyRow(
-                                        Modifier
-                                            .padding(horizontal = 5.dp)
-                                            .fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween
-                                    ) {
-                                        items(itemsForClick.size) { index ->
-                                            TextButton(
-                                                onClick = {
-                                                    itemSelected[index] = !itemSelected[index]
-                                                },
-                                                modifier = Modifier
-                                                    .border(
-                                                        1.dp,
-                                                        color = if (itemSelected[index]) Color(
-                                                            0xffEF472C
-                                                        ) else Color.Transparent,
-                                                        shape = RoundedCornerShape(16.dp)
-                                                    )
-                                                    .background(
-                                                        color = if (itemSelected[index]) Color(
-                                                            0xffFCF3EC
-                                                        ) else Color(0xffF8F7F7),
-                                                        shape = RoundedCornerShape(16.dp)
-                                                    ),
-                                                shape = RoundedCornerShape(16.dp)
-                                            ) {
-                                                Text(
-                                                    text = itemsForClick[index],
-                                                    color = if (itemSelected[index]) Color(
-                                                        0xffEF472C
-                                                    ) else Color(0xff6F6D6D),
-                                                    fontSize = 14.sp,
-                                                    fontWeight = FontWeight(600),
-                                                )
-                                            }
-                                        }
-                                    }
-                                    Spacer(Modifier.height(10.dp))
-                                    if (itemSelected.last()) {
-                                        DescriptionFunction()
-                                    }
-                                    if (itemSelected[2]) {
-                                        FeaturesFunction()
+                                    comments?.forEach { comment ->
+                                        UsersCommentsFunction(
+                                            name = comment.username,
+                                            comment = comment.body,
+                                            rate = 4f
+                                        )
+                                        Spacer(Modifier.height(10.dp))
                                     }
                                 }
                             }
                         }
-                    }
-                    Spacer(Modifier.height(35.dp))
-                    if (itemSelected[1]) {
-                        AddCommentFunction()
-                        Text(
-                            text = "نظرات کاربران",
-                            textAlign = TextAlign.Right,
-                            modifier = Modifier
-                                .width(310.dp)
-                                .padding(vertical = 8.dp),
-                            fontWeight = FontWeight(700),
-                            fontSize = 18.sp
-                        )
-                        Box(
-                            Modifier
-                                .width(320.dp)
-                                .background(Color.White, RoundedCornerShape(18.dp))
-                                .padding(top = 20.dp, start = 10.dp, end = 10.dp, bottom = 10.dp)
-                        ) {
-                            Column {
-                                comments.forEach { comment ->
-                                    UsersCommentsFunction(
-                                        name = comment.name,
-                                        comment = comment.comment,
-                                        rate = comment.rate
+                        if (itemSelected.first()) {
+                            Text(
+                                text = "محصولات مشابه",
+                                textAlign = TextAlign.Right,
+                                modifier = Modifier
+                                    .width(310.dp)
+                                    .padding(vertical = 8.dp),
+                                fontWeight = FontWeight(700),
+                                fontSize = 18.sp
+                            )
+                            LazyRow(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = 20.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                contentPadding = PaddingValues(top = 10.dp),
+                                reverseLayout = true
+                            ) {
+                                items(productsPopular) { item ->
+                                    val imageUrl = Constants.BASE_URL + item.image
+                                    MostPopular(
+                                        productId = item.id.toString(),
+                                        imageUrl = imageUrl,
+                                        title = item.name,
+                                        price = item.price,
+                                        discount = item.discount ?:"",
+                                        titleFontSize = 14,
+                                        newPriceFontSize = 12,
+                                        oldPriceFontSize = 10,
+                                        navController = navController
                                     )
-                                    Spacer(Modifier.height(10.dp))
                                 }
                             }
                         }
+                        Spacer(Modifier.height(140.dp))
                     }
-                    if (itemSelected.first()) {
-                        Text(
-                            text = "محصولات مشابه",
-                            textAlign = TextAlign.Right,
-                            modifier = Modifier
-                                .width(310.dp)
-                                .padding(vertical = 8.dp),
-                            fontWeight = FontWeight(700),
-                            fontSize = 18.sp
-                        )
-                        LazyRow(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(horizontal = 20.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            contentPadding = PaddingValues(top = 10.dp),
-                            reverseLayout = true
-                        ) {
-                            items(productsPopular) { item ->
-                                val imageUrl = Constants.BASE_URL + item.imgId
-                                MostPopular(
-                                    imageUrl = imageUrl,
-                                    title = item.title,
-                                    oldPrice = item.oldPrice,
-                                    newPrice = item.newPrice,
-                                    discount = item.discount,
-                                    hasDiscount = item.hasDiscount,
-                                    titleFontSize = 14,
-                                    newPriceFontSize = 12,
-                                    oldPriceFontSize = 10,
-                                    navController = navController,
-                                    isBookMarked = item.isBookMarked
-                                )
-                            }
-                        }
+                } else {
+                    // 4. Show a loading indicator while the data is being fetched.
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
                     }
-                    Spacer(Modifier.height(140.dp))
                 }
                 AddToCartFunction()
             }
@@ -476,11 +561,7 @@ fun AddCommentFunction() {
     }
 }
 
-data class UserCommentModal(
-    val name: String,
-    val comment: String,
-    val rate: Float
-)
+
 
 @Composable
 fun UsersCommentsFunction(name: String, comment: String, rate: Float) {
@@ -579,7 +660,7 @@ fun UsersCommentsFunction(name: String, comment: String, rate: Float) {
 
 
 @Composable
-fun FeaturesFunction() {
+fun FeaturesFunction(singleProduct: SingleProduct?) {
     Text(
         text = "ویژگی ها",
         textAlign = TextAlign.Right,
@@ -591,7 +672,7 @@ fun FeaturesFunction() {
     )
     Spacer(Modifier.height(10.dp))
     Text(
-        text = "وزن خالص :" + " " + "340 گرم",
+        text = singleProduct?.feature ?: ("وزن خالص :" + " " + "340 گرم"),
         textAlign = TextAlign.Right,
         modifier = Modifier
             .fillMaxWidth()
@@ -641,7 +722,7 @@ fun FeaturesFunction() {
 }
 
 @Composable
-fun DescriptionFunction() {
+fun DescriptionFunction(singleProduct: SingleProduct?) {
     Text(
         text = "توضیحات",
         textAlign = TextAlign.Right,
@@ -652,7 +733,7 @@ fun DescriptionFunction() {
         fontWeight = FontWeight.Bold
     )
     Text(
-        text = "با توجه به تفاوت رنگ\u200Cها در صفحه نمایش دستگاه\u200Cهای",
+        text = singleProduct?.description ?:("با توجه به تفاوت رنگ\u200Cها در صفحه نمایش دستگاه\u200Cهای"),
         textAlign = TextAlign.Right,
         modifier = Modifier
             .fillMaxWidth()

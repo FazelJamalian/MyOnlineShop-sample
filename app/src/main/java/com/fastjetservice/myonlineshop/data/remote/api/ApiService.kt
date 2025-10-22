@@ -5,12 +5,15 @@ import com.fastjetservice.myonlineshop.data.remote.dto.model.SingleProductDto
 import com.fastjetservice.myonlineshop.data.remote.dto.request.OtpRequest
 import com.fastjetservice.myonlineshop.data.remote.dto.request.OtpVerifyRequest
 import com.fastjetservice.myonlineshop.data.remote.dto.request.SetNameRequest
+import com.fastjetservice.myonlineshop.data.remote.dto.response.BannersResponse
+import com.fastjetservice.myonlineshop.data.remote.dto.response.CategoriesResponse
 import com.fastjetservice.myonlineshop.data.remote.dto.response.HomeResponse
+import com.fastjetservice.myonlineshop.data.remote.dto.response.ProductsResponse
 import com.fastjetservice.myonlineshop.data.remote.dto.response.VerifyOtpResponse
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
-import retrofit2.http.Path
+import retrofit2.http.Query
 
 /**
  * این اینترفیس برای تعریف نقاط پایانی (endpoints) مربوط به API فروشگاه استفاده می‌شود.
@@ -29,24 +32,30 @@ interface ApiService {
         @Body request: OtpVerifyRequest
     ): VerifyOtpResponse
 
-    @POST("/api/get/name")
+    @POST("api/get/name")
     suspend fun getUserName(
         @Body request: OtpRequest
     ): GeneralResponse
 
-    @POST("/api/set/name")
+    @POST("api/set/name")
     suspend fun setUserName(
         @Body request: SetNameRequest
     ): GeneralResponse
 
+    @GET("api/banners")
+    suspend fun getBannersApi(): ArrayList<BannersResponse>
+
+    @GET("/api/products")
+    suspend fun getProductsApi(): ArrayList<ProductsResponse>
+
+    @GET("api/categories")
+    suspend fun getCategoriesApi(): ArrayList<CategoriesResponse>
+
     @GET("api/home")
     suspend fun getHomeApi(): HomeResponse
 
-    @GET("products")
-    suspend fun getProductsApi(): List<SingleProductDto>
-
-    @GET("product/{id}")
+    @GET("/api/single-product")
     suspend fun getProductByIdApi(
-        @Path("id") id: Int
+        @Query("id") id: Int
     ): SingleProductDto
 }

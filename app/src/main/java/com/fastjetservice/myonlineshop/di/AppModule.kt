@@ -96,7 +96,7 @@ object AppModule {
         api: ApiService,
         productDao: ProductDao,
     ): ProductRepository {
-        return ProductRepositoryImpl(api, productDao)
+        return ProductRepositoryImpl(api)
     }
 
     @Provides

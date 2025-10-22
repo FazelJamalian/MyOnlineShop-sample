@@ -1,6 +1,5 @@
 package com.fastjetservice.myonlineshop.ui.screens.products
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -27,6 +26,7 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,10 +44,11 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import coil.compose.AsyncImage
 import com.fastjetservice.myonlineshop.R
-import com.fastjetservice.myonlineshop.domain.model.FakeData
 import com.fastjetservice.myonlineshop.ui.screens.common.AnimatedNavDrawer
 import com.fastjetservice.myonlineshop.ui.screens.common.AppBottomBar
 import com.fastjetservice.myonlineshop.ui.screens.common.AppTopBar
@@ -61,23 +62,16 @@ import com.fastjetservice.myonlineshop.util.Constants
 @Composable
 fun MensShirtScreenPreview() {
     val previewNavController = rememberNavController()
-    MensShirtScreen(navController = previewNavController, imgId = R.drawable.manshirt)
+    MensShirtScreen(navController = previewNavController, selectedCategory = R.drawable.manshirt)
 }
 
-/**
- * این کامپوزبل، صفحه نمایش لیستی از محصولات مربوط به یک دسته‌بندی خاص (مانند پیراهن مردانه) را پیاده‌سازی می‌کند.
- *
- * این صفحه شامل موارد زیر است:
- * - یک نوار دسته‌بندی افقی برای جابجایی بین زیرمجموعه‌ها.
- * - یک نوار جستجو برای فیلتر کردن محصولات.
- * - یک گرید از محصولات که به صورت عمودی قابل اسکرول است.
- * - این صفحه از یک Scaffold با TopBar، BottomBar و Navigation Drawer استفاده می‌کند.
- *
- * @param imgId آیدی تصویر دسته‌بندی انتخاب شده که برای هایلایت کردن آیکون آن دسته استفاده می‌شود.
- * @param navController کنترل‌کننده ناوبری برای مدیریت جابجایی بین صفحات.
- */
+
 @Composable
-fun MensShirtScreen(imgId: Int?, navController: NavController) {
+fun MensShirtScreen(
+    selectedCategory: Int?,
+    viewModel: ProductViewModel = hiltViewModel(),
+    navController: NavController
+) {
 
     val scope = rememberCoroutineScope()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
@@ -86,23 +80,26 @@ fun MensShirtScreen(imgId: Int?, navController: NavController) {
         mutableStateOf("")
     }
     // TODO: داده‌های زیر باید از ViewModel یا Repository دریافت شوند.
-    val categoriesItems = listOf(
-        Categories(
-            title = "بلوز و پیراهن", icon = R.drawable.rectangle1
-        ), Categories(
-            title = "تیشرت و پولیور", icon = R.drawable.rectangle2
-        ), Categories(
-            title = "راحتی", icon = R.drawable.rectangle3
-        ), Categories(
-            title = "شلوار و شلوارک", icon = R.drawable.rectangle4
-        ), Categories(
-            title = "جوراب", icon = R.drawable.rectangle6
-        ), Categories(
-            title = "کیف", icon = R.drawable.rectangle5
-        )
+    val categoriesItems by viewModel.categories.collectAsState()
+    /*listOf(
+    Categories(
+        title = "بلوز و پیراهن", icon = R.drawable.rectangle1
+    ), Categories(
+        title = "تیشرت و پولیور", icon = R.drawable.rectangle2
+    ), Categories(
+        title = "راحتی", icon = R.drawable.rectangle3
+    ), Categories(
+        title = "شلوار و شلوارک", icon = R.drawable.rectangle4
+    ), Categories(
+        title = "جوراب", icon = R.drawable.rectangle6
+    ), Categories(
+        title = "کیف", icon = R.drawable.rectangle5
     )
+)*/
 
-    val productsPopular = FakeData.mansPopularProduct
+//    val productsPopular = FakeData.mansPopularProduct
+    val productsPopular by viewModel.products.collectAsState()
+
 
     Scaffold(
         topBar = { AppTopBar(scope, drawerState) },
@@ -121,12 +118,16 @@ fun MensShirtScreen(imgId: Int?, navController: NavController) {
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     categoriesItems.forEach { item ->
+                        val imageUrl = Constants.BASE_URL + item.image
+
                         val borderColor =
-                            if (item.icon == imgId) Color(0xffEF472C) else Color.Transparent
-                        val size = if (item.icon == imgId) 62 else 52
-                        val imgSize = if (item.icon == imgId) 42 else 35
-                        val imgColor2 = if (item.icon == imgId) Color.Black else Color.LightGray
-                        val imgColor1 = if (item.icon == imgId) Color.White else Color.DarkGray
+                            if (item.id == selectedCategory) Color(0xffEF472C) else Color.Transparent
+                        val size = if (item.id == selectedCategory) 62 else 52
+                        val imgSize = if (item.id == selectedCategory) 42 else 35
+                        val imgColor2 =
+                            if (item.id == selectedCategory) Color.Black else Color.LightGray
+                        val imgColor1 =
+                            if (item.id == selectedCategory) Color.White else Color.DarkGray
                         Card(
                             modifier = Modifier
                                 .padding(vertical = 10.dp)
@@ -145,9 +146,9 @@ fun MensShirtScreen(imgId: Int?, navController: NavController) {
                                 modifier = Modifier.fillMaxSize(),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Image(
-                                    painter = painterResource(item.icon),
-                                    contentDescription = item.title,
+                                AsyncImage(
+                                    model = imageUrl,
+                                    contentDescription = item.name,
                                     modifier = Modifier
                                         .size(imgSize.dp)
                                         .padding(3.dp),
@@ -228,19 +229,17 @@ fun MensShirtScreen(imgId: Int?, navController: NavController) {
                     contentPadding = PaddingValues(top = 10.dp)
                 ) {
                     items(productsPopular) { item ->
-                        val imageUrl = Constants.BASE_URL + item.imgId
+                        val imageUrl = Constants.BASE_URL + item.image
                         MostPopular(
+                            productId = item.id.toString(),
                             imageUrl = imageUrl,
-                            title = item.title,
-                            oldPrice = item.oldPrice,
-                            newPrice = item.newPrice,
-                            discount = item.discount,
-                            hasDiscount = item.hasDiscount,
+                            title = item.name,
+                            price = item.price,
+                            discount = item.discount ?: "",
                             titleFontSize = 14,
                             newPriceFontSize = 12,
                             oldPriceFontSize = 10,
                             navController = navController,
-                            isBookMarked = item.isBookMarked
                         )
                     }
                 }

@@ -22,6 +22,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,14 +36,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.fastjetservice.myonlineshop.R
-import com.fastjetservice.myonlineshop.domain.model.FakeData
 import com.fastjetservice.myonlineshop.ui.screens.common.AnimatedNavDrawer
 import com.fastjetservice.myonlineshop.ui.screens.common.AppBottomBar
 import com.fastjetservice.myonlineshop.ui.screens.common.AppTopBar
 import com.fastjetservice.myonlineshop.ui.screens.common.MostPopular
+import com.fastjetservice.myonlineshop.ui.screens.products.ProductViewModel
 import com.fastjetservice.myonlineshop.util.Constants
 
 @Preview(showBackground = true)
@@ -52,11 +55,13 @@ fun MyBookMarksScreenPreview() { // Create a new Preview function
 }
 
 @Composable
-fun MyBookMarksScreen(navController: NavController) {
+fun MyBookMarksScreen(navController: NavController, viewModel: ProductViewModel = hiltViewModel()) {
 
     val scope = rememberCoroutineScope()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
-    val productsPopular = FakeData.productsPopular
+//    val productsPopular = FakeData.productsPopular
+    val productsPopular by viewModel.products.collectAsState()
+
 
     Scaffold(
         topBar = { AppTopBar(scope, drawerState) },
@@ -137,19 +142,17 @@ fun MyBookMarksScreen(navController: NavController) {
                     contentPadding = PaddingValues(top = 10.dp)
                 ) {
                     items(productsPopular) { item ->
-                        val imageUrl = Constants.BASE_URL + item.imgId
+                        val imageUrl = Constants.BASE_URL + item.image
                         MostPopular(
+                            productId = item.id.toString(),
                             imageUrl = imageUrl,
-                            title = item.title,
-                            oldPrice = item.oldPrice,
-                            newPrice = item.newPrice,
-                            discount = item.discount,
-                            hasDiscount = item.hasDiscount,
+                            title = item.name,
+                            price = item.price,
+                            discount = item.discount ?: "",
                             titleFontSize = 14,
                             newPriceFontSize = 12,
                             oldPriceFontSize = 10,
                             navController = navController,
-                            isBookMarked = item.isBookMarked
                         )
                     }
                 }

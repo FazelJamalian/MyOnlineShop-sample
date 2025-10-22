@@ -22,6 +22,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,13 +35,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import coil.compose.AsyncImage
 import com.fastjetservice.myonlineshop.R
 import com.fastjetservice.myonlineshop.ui.navigation.Screens
 import com.fastjetservice.myonlineshop.ui.screens.common.AnimatedNavDrawer
 import com.fastjetservice.myonlineshop.ui.screens.common.AppBottomBar
 import com.fastjetservice.myonlineshop.ui.screens.common.AppTopBar
+import com.fastjetservice.myonlineshop.util.Constants
 
 /**
  * یک تابع پیش‌نمایش برای نمایش صفحه `CategoriesScreen` در محیط توسعه.
@@ -62,13 +67,14 @@ fun CategoriesScreenPreview() {
  * @param navController کنترل‌کننده ناوبری برای مدیریت جابجایی بین صفحات.
  */
 @Composable
-fun CategoriesScreen(navController: NavController) {
+fun CategoriesScreen(navController: NavController, viewModel: ProductViewModel = hiltViewModel()) {
 
     val scope = rememberCoroutineScope()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
 
     // TODO: لیست دسته‌بندی‌ها باید از یک منبع پویا (مانند ViewModel) دریافت شود.
-    val categoriesItems = listOf(
+    val categoriesItems by viewModel.categories.collectAsState()
+    /*listOf(
         Categories(
             title = "زنانه",
             icon = R.drawable.dress
@@ -93,7 +99,7 @@ fun CategoriesScreen(navController: NavController) {
             title = "بچگانه",
             icon = R.drawable.kido
         )
-    )
+    )*/
     Scaffold(
         topBar = {
             AppTopBar(scope, drawerState)
@@ -140,13 +146,14 @@ fun CategoriesScreen(navController: NavController) {
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     items(categoriesItems) { item ->
+                        val imageUrl = Constants.BASE_URL + item.image
                         Card(
                             modifier = Modifier
                                 .width(110.dp)
                                 .height(30.dp)
                                 .padding(start = 10.dp, top = 20.dp)
                                 .clickable {
-                                    navController.navigate(Screens.ChosenClothes.routeWithArgs(""))
+                                    navController.navigate(Screens.ChosenClothes.paramsWithArgs("TODO()"))
                                 },
                             colors = CardDefaults.cardColors(
                                 containerColor = Color.White
@@ -157,15 +164,15 @@ fun CategoriesScreen(navController: NavController) {
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 modifier = Modifier.fillMaxSize()
                             ) {
-                                Image(
-                                    painter = painterResource(item.icon),
-                                    contentDescription = item.title,
+                                AsyncImage(
+                                    model = imageUrl,
+                                    contentDescription = item.name,
                                     modifier = Modifier
                                         .size(50.dp)
                                         .padding(4.dp),
                                 )
                                 Text(
-                                    text = item.title,
+                                    text = item.name.toString(),
                                     modifier = Modifier.padding(top = 6.dp)
                                 )
                             }

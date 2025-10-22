@@ -130,19 +130,19 @@ fun AnimatedNavDrawer(drawerState: DrawerState, navController: NavController) {
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                "09384740235",
+                                "09212054742",
                                 modifier = Modifier.weight(.5f),
                                 color = Color(0xff6F6D6D)
                             )
                             Text(
-                                text = "شایان عظیمی",
+                                text = "سید محمد فاضل جمالیان",
                                 textAlign = TextAlign.Right,
                                 modifier = Modifier
                                     .weight(.3f)
                                     .padding(end = 8.dp)
                             )
                             Image(
-                                painter = painterResource(R.drawable.shayanazimi),
+                                painter = painterResource(R.drawable.fazel_jamalian),
                                 contentDescription = "",
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier

@@ -4,29 +4,15 @@ import com.google.gson.annotations.SerializedName
 
 data class HomeResponse(
     @SerializedName("banners")
-    val banners: ArrayList<HomeBannersResponse>,
+    val banners: ArrayList<BannersResponse>,
     @SerializedName("orders")
-    val products: ArrayList<HomeProductResponse>,
+    val products: ArrayList<ProductsResponse>,
     @SerializedName("category")
-    val categories: ArrayList<HomeCategoryResponse>
+    val categories: ArrayList<CategoriesResponse>
 )
 
 
-data class HomeBannersResponse(
-    val image: String,
-    val link: String,
-)
 
-data class HomeCategoryResponse(
-    val id: Int,
-    val name: String?,
-    val image: String?
-)
 
-data class HomeProductResponse(
-    val id: Int,
-    val image: String?,
-    val name: String,
-    val price: String,
-    val discount: String?,
-)
+
+

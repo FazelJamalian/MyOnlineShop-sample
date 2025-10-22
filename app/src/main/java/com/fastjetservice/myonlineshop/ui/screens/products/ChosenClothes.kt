@@ -32,6 +32,7 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,10 +50,12 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import coil.compose.AsyncImage
 import com.fastjetservice.myonlineshop.R
-import com.fastjetservice.myonlineshop.domain.model.ProductPopular
+import com.fastjetservice.myonlineshop.domain.model.Categories
 import com.fastjetservice.myonlineshop.ui.navigation.Screens
 import com.fastjetservice.myonlineshop.ui.screens.common.AnimatedNavDrawer
 import com.fastjetservice.myonlineshop.ui.screens.common.AppBottomBar
@@ -60,40 +63,12 @@ import com.fastjetservice.myonlineshop.ui.screens.common.AppTopBar
 import com.fastjetservice.myonlineshop.ui.screens.common.MostPopular
 import com.fastjetservice.myonlineshop.util.Constants
 
-/**
- * یک تابع پیش‌نمایش برای نمایش صفحه `ChosenClothes` در محیط توسعه.
- */
-@Preview(showBackground = true)
 @Composable
-fun ChosenClothesPreview() {
-    val previewNavController = rememberNavController()
-    ChosenClothes(navController = previewNavController, imgId = R.drawable.one)
-}
-
-/**
- * یک مدل داده ساده برای نگهداری اطلاعات دسته‌بندی‌ها.
- * TODO: این کلاس باید به یک فایل جداگانه در پکیج model منتقل شود.
- */
-data class Categories(
-    val title: String,
-    val icon: Int
-)
-
-/**
- * این کامپوزبل، صفحه اصلی یا صفحه کاوش محصول را پیاده‌سازی می‌کند.
- *
- * این صفحه شامل بخش‌های مختلفی است:
- * - یک نوار بالایی برای نمایش دسته‌بندی‌های اصلی.
- * - یک فیلد جستجو.
- * - یک گرید افقی برای نمایش زیرشاخه‌های دسته‌بندی انتخاب‌شده.
- * - یک لیست افقی برای نمایش محصولات پرفروش.
- * - این صفحه از یک Scaffold با TopBar، BottomBar و Navigation Drawer استفاده می‌کند.
- *
- * @param imgId آیدی تصویر دسته‌بندی انتخاب شده که برای هایلایت کردن آیکون آن دسته استفاده می‌شود.
- * @param navController کنترل‌کننده ناوبری برای مدیریت جابجایی بین صفحات.
- */
-@Composable
-fun ChosenClothes(imgId: Int?, navController: NavController) {
+fun ChosenClothes(
+    selectedCategory: Int?,
+    viewModel: ProductViewModel = hiltViewModel(),
+    navController: NavController
+) {
     val scope = rememberCoroutineScope()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
 
@@ -101,22 +76,24 @@ fun ChosenClothes(imgId: Int?, navController: NavController) {
         mutableStateOf("")
     }
 
-    // TODO: تمام داده‌های زیر (دسته‌بندی‌ها و محصولات) باید از یک منبع پویا مانند ViewModel دریافت شوند.
-    val categoriesItems = listOf(
-        Categories(
-            title = "زنانه", icon = R.drawable.dress
-        ), Categories(
-            title = "مردانه", icon = R.drawable.shirt
-        ), Categories(
-            title = "پسرانه", icon = R.drawable.tshirt
-        ), Categories(
-            title = "دخترانه", icon = R.drawable.wemonshirt
-        ), Categories(
-            title = "کفش", icon = R.drawable.shoes
-        ), Categories(
-            title = "بچگانه", icon = R.drawable.kido
-        )
+
+    val categoriesItems by viewModel.categories.collectAsState()
+
+    /*listOf(
+    Categories(
+        title = "زنانه", icon = R.drawable.dress
+    ), Categories(
+        title = "مردانه", icon = R.drawable.shirt
+    ), Categories(
+        title = "پسرانه", icon = R.drawable.tshirt
+    ), Categories(
+        title = "دخترانه", icon = R.drawable.wemonshirt
+    ), Categories(
+        title = "کفش", icon = R.drawable.shoes
+    ), Categories(
+        title = "بچگانه", icon = R.drawable.kido
     )
+)*/
     val categoriesItems1 = listOf(
         Categories(
             title = "بلوز و پیراهن", icon = R.drawable.rectangle1
@@ -133,60 +110,7 @@ fun ChosenClothes(imgId: Int?, navController: NavController) {
         )
     )
 
-    val productsPopular = listOf(
-        ProductPopular(
-            imgId = R.drawable.setswishirtshalvar,
-            title = "ست سویشرت شلوار مردانه",
-            discount = "",
-            oldPrice = "2,000,000",
-            newPrice = "1,550,000"
-        ), ProductPopular(
-            imgId = R.drawable.image11,
-            title = "ست کفش جوراب اسکیچرز",
-            discount = "",
-            oldPrice = "300,000",
-            newPrice = "195,000"
-        ), ProductPopular(
-            imgId = R.drawable.manshirt,
-            title = "مانتو بافت زنانه اچ اند ام",
-            discount = "10%",
-            oldPrice = "2،000،000 ",
-            newPrice = "1،550،000 تومان",
-            hasDiscount = true
-        ), ProductPopular(
-            imgId = R.drawable.women,
-            title = "مانتو زنانه پروت",
-            discount = "",
-            oldPrice = "6,300,000",
-            newPrice = "5,760,000",
-            hasDiscount = false
-        ), ProductPopular(
-            imgId = R.drawable.setswishirtshalvar,
-            title = "ست سویشرت شلوار مردانه",
-            discount = "10$",
-            oldPrice = "2,000,000",
-            newPrice = "1,550,000",
-            hasDiscount = true
-        ), ProductPopular(
-            imgId = R.drawable.one,
-            title = "ست سویشرت شلوار مردانه",
-            discount = "",
-            oldPrice = "2,000,000",
-            newPrice = "1,550,000"
-        ), ProductPopular(
-            imgId = R.drawable.three,
-            title = "ست سویشرت شلوار مردانه",
-            discount = "",
-            oldPrice = "2,000,000",
-            newPrice = "1,550,000"
-        ), ProductPopular(
-            imgId = R.drawable.four,
-            title = "ست سویشرت شلوار مردانه",
-            discount = "",
-            oldPrice = "2,000,000",
-            newPrice = "1,550,000"
-        )
-    )
+    val productsPopular by viewModel.products.collectAsState()
 
     Scaffold(
         topBar = { AppTopBar(scope, drawerState) },
@@ -210,12 +134,16 @@ fun ChosenClothes(imgId: Int?, navController: NavController) {
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     categoriesItems.forEach { item ->
+                        val imageUrl = Constants.BASE_URL + item.image
+
                         val borderColor =
-                            if (item.icon == imgId) Color(0xffEF472C) else Color.Transparent
-                        val size = if (item.icon == imgId) 62 else 52
-                        val imgSize = if (item.icon == imgId) 42 else 35
-                        val imgColor2 = if (item.icon == imgId) Color.Black else Color.LightGray
-                        val imgColor1 = if (item.icon == imgId) Color.White else Color.DarkGray
+                            if (item.id == selectedCategory) Color(0xffEF472C) else Color.Transparent
+                        val size = if (item.id == selectedCategory) 62 else 52
+                        val imgSize = if (item.id == selectedCategory) 42 else 35
+                        val imgColor2 =
+                            if (item.id == selectedCategory) Color.Black else Color.LightGray
+                        val imgColor1 =
+                            if (item.id == selectedCategory) Color.White else Color.DarkGray
                         Card(
                             modifier = Modifier
                                 .padding(vertical = 10.dp)
@@ -234,9 +162,9 @@ fun ChosenClothes(imgId: Int?, navController: NavController) {
                                 modifier = Modifier.fillMaxSize(),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Image(
-                                    painter = painterResource(item.icon),
-                                    contentDescription = item.title,
+                                AsyncImage(
+                                    model = imageUrl,
+                                    contentDescription = item.name,
                                     modifier = Modifier
                                         .size(imgSize.dp)
                                         .padding(3.dp),
@@ -372,14 +300,13 @@ fun ChosenClothes(imgId: Int?, navController: NavController) {
                         .padding(end = 10.dp), reverseLayout = true
                 ) {
                     items(productsPopular) { item ->
-                        val imageUrl = Constants.BASE_URL + item.imgId
+                        val imageUrl = Constants.BASE_URL + item.image
                         MostPopular(
+                            productId = item.id.toString(),
                             imageUrl = imageUrl,
-                            title = item.title,
-                            oldPrice = item.oldPrice,
-                            newPrice = item.newPrice,
-                            discount = item.discount,
-                            hasDiscount = item.hasDiscount,
+                            title = item.name,
+                            price = item.price,
+                            discount = item.discount ?: "",
                             navController = navController,
                         )
                     }
@@ -392,3 +319,6 @@ fun ChosenClothes(imgId: Int?, navController: NavController) {
 
     }
 }
+
+
+

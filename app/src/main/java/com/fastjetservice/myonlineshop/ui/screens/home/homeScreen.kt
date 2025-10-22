@@ -269,12 +269,11 @@ fun ProductsSection(products: List<Product>, navController: NavController) {
         items(products) { item ->
             val imageUrl = Constants.BASE_URL + item.image
             MostPopular(
+                productId = item.id.toString(),
                 imageUrl = imageUrl,
                 title = item.name,
-                oldPrice = item.price + item.discount,
-                newPrice = item.price,
+                price = item.price + item.discount,
                 discount = item.discount ?: "",
-                hasDiscount = item.discount != null,
                 navController = navController,
             )
         }

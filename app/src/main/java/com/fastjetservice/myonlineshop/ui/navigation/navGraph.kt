@@ -58,8 +58,8 @@ fun MyNavGraph() {
                 }
             )
         ) {
-            val imgId = it.arguments?.getString("0")
-            ChosenClothes(imgId = imgId.toString().toInt(), navController = navController)
+            val selectedCategory = it.arguments?.getString("0")
+            ChosenClothes(selectedCategory = selectedCategory.toString().toInt(), navController = navController)
         }
 
         composable(
@@ -71,7 +71,7 @@ fun MyNavGraph() {
             )
         ) {
             val imgId = it.arguments?.getString("0")
-            MensShirtScreen(imgId = imgId.toString().toInt(), navController = navController)
+            MensShirtScreen(selectedCategory = imgId.toString().toInt(), navController = navController)
         }
 
         composable(
@@ -96,15 +96,21 @@ fun MyNavGraph() {
             val email = it.arguments?.getString("0")
             UserInfoScreen(navController, email = email.toString())
         }
-
+        composable(route = Screens.Product.routeWithArgs("0:productId"),
+            arguments = listOf(
+                navArgument("0") {
+                    type = NavType.StringType
+                }
+            )
+        ) {
+            val productId = it.arguments?.getString("0")
+            ProductScreen(navController, productId = productId.toString())
+        }
         composable(route = Screens.Profile.route) {
             ProfileScreen(navController = navController)
         }
         composable(route = Screens.Orders.route) {
             MyOrdersScreen(navController = navController)
-        }
-        composable(route = Screens.Product.route) {
-            ProductScreen(navController = navController)
         }
         composable(Screens.BookMarks.route) {
             MyBookMarksScreen(navController)

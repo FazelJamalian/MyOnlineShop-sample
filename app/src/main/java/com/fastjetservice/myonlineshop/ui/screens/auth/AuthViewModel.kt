@@ -6,9 +6,9 @@ import androidx.lifecycle.viewModelScope
 import com.fastjetservice.myonlineshop.data.local.ds.DataStoreManager
 import com.fastjetservice.myonlineshop.data.remote.dto.model.GeneralResponse
 import com.fastjetservice.myonlineshop.domain.use_case.GetUserNameUseCase
+import com.fastjetservice.myonlineshop.domain.use_case.LoginUserUseCase
 import com.fastjetservice.myonlineshop.domain.use_case.SetUserNameUseCase
-import com.fastjetservice.myonlineshop.domain.use_cases.LoginUserUseCase
-import com.fastjetservice.myonlineshop.domain.use_cases.VerifyOtpUseCase
+import com.fastjetservice.myonlineshop.domain.use_case.VerifyOtpUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -80,7 +80,7 @@ class AuthViewModel @Inject constructor(
         }
     }
 
-    suspend fun setUserName(email: String,name: String): GeneralResponse {
+    suspend fun setUserName(email: String, name: String): GeneralResponse {
         _isLoading.value = true
         return try {
             setUserNameUseCase(email = email, name = name)

@@ -1,4 +1,4 @@
-package com.fastjetservice.myonlineshop.domain.use_cases
+package com.fastjetservice.myonlineshop.domain.use_case
 
 import com.fastjetservice.myonlineshop.domain.model.Banner
 import com.fastjetservice.myonlineshop.domain.model.Category

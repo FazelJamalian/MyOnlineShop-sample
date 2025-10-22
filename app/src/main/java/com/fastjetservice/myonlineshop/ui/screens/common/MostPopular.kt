@@ -42,18 +42,35 @@ import com.fastjetservice.myonlineshop.ui.navigation.Screens
 
 @Composable
 fun MostPopular(
+    productId: String,
     imageUrl: String,
     title: String,
-    oldPrice: String,
-    newPrice: String,
+    price: String,
     discount: String,
-    hasDiscount: Boolean,
     titleFontSize: Int = 16,
     newPriceFontSize: Int = 12,
     oldPriceFontSize: Int = 10,
     navController: NavController,
     isBookMarked: Boolean = false
 ) {
+    // 1. A simpler way to determine if there's a discount
+    val hasDiscount = discount.isNotBlank()
+
+    // 2. Convert strings to numbers for calculation. Use '.toDoubleOrNull()' for safety.
+    val priceAsDouble = price.toDoubleOrNull() ?: 0.0
+    val discountAsDouble = discount.toDoubleOrNull() ?: 0.0
+
+    // 3. Calculate the new price. The result will be a Double.
+    val calculatedNewPrice = if (hasDiscount) {
+        priceAsDouble * (1 - discountAsDouble / 100.0)
+    } else {
+        priceAsDouble
+    }
+
+    // 4. Format the calculated price back into a String for display, e.g., with 2 decimal places.
+    // We also need a formatted string for the original price to ensure consistency.
+    val formattedNewPrice = "%.2f".format(calculatedNewPrice)
+    val formattedOldPrice = "%.2f".format(priceAsDouble)
 
     Box(
         modifier = Modifier
@@ -62,7 +79,7 @@ fun MostPopular(
             .height(250.dp)
             .clip(RoundedCornerShape(23.dp))
             .clickable {
-                navController.navigate(Screens.Product.route)
+                navController.navigate(Screens.Product.paramsWithArgs(productId))
             }
             .background(color = Color(0xffEBEBEB))
     ) {
@@ -89,7 +106,10 @@ fun MostPopular(
                         .padding(horizontal = 15.dp, vertical = 10.dp),
                     shape = RoundedCornerShape(12.dp),
                     elevation = CardDefaults.elevatedCardElevation(5.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White)
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    onClick = {
+                        navController.navigate(Screens.Product.paramsWithArgs(productId))
+                    }
                 ) {
                     Text(
                         text = title,
@@ -107,7 +127,7 @@ fun MostPopular(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = newPrice,
+                            text = formattedNewPrice,
                             color = Color(0xff333333),
                             modifier = Modifier.padding(start = 15.dp),
                             fontSize = newPriceFontSize.sp
@@ -119,7 +139,7 @@ fun MostPopular(
                                 .height(24.dp)
                         ) {
                             Text(
-                                text = oldPrice,
+                                text = formattedOldPrice,
                                 textDecoration = TextDecoration.LineThrough,
                                 modifier = Modifier.padding(start = 8.dp),
                                 fontSize = oldPriceFontSize.sp,

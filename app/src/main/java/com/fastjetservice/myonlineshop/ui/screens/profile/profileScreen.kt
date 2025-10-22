@@ -148,7 +148,7 @@ fun ProfileScreen(navController: NavController) {
                             )
                         }
                         Text(
-                            text = "شایان عظیمی طبس",
+                            text = "سید محمد فاضل جمالیان",
                             modifier = Modifier
                                 .fillMaxWidth(),
                             textAlign = TextAlign.Center,
@@ -157,7 +157,7 @@ fun ProfileScreen(navController: NavController) {
                             fontSize = 18.sp
                         )
                         Text(
-                            text = "09384742335",
+                            text = "09212054742",
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(vertical = 10.dp),

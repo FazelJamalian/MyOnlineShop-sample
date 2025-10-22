@@ -19,17 +19,8 @@ data class SingleProductDto(
     @SerializedName("images") val images: ArrayList<OrderImage>,
     @SerializedName("comments") val comments: ArrayList<OrderComment>,
 ) {
-    fun toEntity(): ProductEntity {
-        return ProductEntity(
-            id = id,
-            name = name,
-            image = images[0].toString(),
-            price = price.toString(),
-            discount = discount.toString()
-        )
-    }
 
-    fun toDomain(): SingleProduct {
+   /* fun toDomain(): SingleProduct {
         return SingleProduct(
             id = id,
             name = name,
@@ -42,7 +33,7 @@ data class SingleProductDto(
             comments = comments
         )
     }
-
+*/
 }
 
 data class OrderImage(
